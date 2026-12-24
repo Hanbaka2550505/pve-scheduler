@@ -33,6 +33,7 @@ function showLogin() {
   $("login").hidden = false;
   if ($("editor").open) $("editor").close();
   if ($("detail").open) $("detail").close();
+  if ($("workflowEditor").open) $("workflowEditor").close();
 }
 async function api(path, data) {
   const opts = {credentials: "same-origin", headers: {}};
@@ -98,6 +99,7 @@ async function operate(s, op) {
 }
 function render() {
   if (!state) return;
+  if (page === "workflows") return renderWorkflows();
   $("node").textContent = state.node;
   $("total").textContent = state.schedules.length;
   $("enabled").textContent = state.schedules.filter(s => s.enabled).length;
@@ -149,12 +151,12 @@ function modeFields() {
   $("date").required = mode === "once";
 }
 function openEditor(s = null) {
-  if (!state || !state.guests.length) return toast("当前节点没有可选客机");
+  if (!state || !state.guests.some(g => !g.template)) return toast("当前节点没有可选客机");
   editing = s ? s.id : null;
   $("editorTitle").textContent = s ? "编辑计划" : "新建计划";
   $("name").value = s ? s.name : "";
   $("guest").replaceChildren();
-  state.guests.forEach(g => {
+  state.guests.filter(g => !g.template).forEach(g => {
     const opt = el("option", guestName(g.kind, g.vmid));
     opt.value = g.kind + ":" + g.vmid;
     $("guest").append(opt);
@@ -192,7 +194,7 @@ document.querySelectorAll(".nav").forEach(b => b.addEventListener("click", () =>
   page = b.dataset.page; render();
 }));
 $("refresh").addEventListener("click", () => refresh());
-$("create").addEventListener("click", () => openEditor());
+$("create").addEventListener("click", () => page === "workflows" ? openWorkflow() : openEditor());
 $("mode").addEventListener("change", modeFields);
 ["close", "cancel"].forEach(id => $(id).addEventListener("click", () => $("editor").close()));
 $("detailClose").addEventListener("click", () => $("detail").close());
@@ -208,5 +210,6 @@ $("editForm").addEventListener("submit", async e => {
     $("editor").close(); toast("计划已保存"); await refresh(true);
   } catch (err) { $("editError").textContent = err.message; }
 });
+initWorkflowUI();
 refresh(true);
 setInterval(() => { if (state && !document.hidden) refresh(true); }, 15000);

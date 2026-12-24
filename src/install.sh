@@ -19,8 +19,9 @@ fi
 install -m 0644 "$src/app.py" "$dest/app.py"
 install -m 0644 "$src/configure.py" "$dest/configure.py"
 install -m 0644 "$src/auth.py" "$dest/auth.py"
+install -m 0644 "$src/workflows.py" "$dest/workflows.py"
 install -m 0644 "$src/set-password.py" "$dest/set-password.py"
-for file in index.html app.js style.css; do
+for file in index.html app.js workflows.js style.css; do
   install -m 0644 "$src/ui/$file" "$dest/ui/$file"
 done
 install -m 0644 "$src/pve-scheduler.service" /etc/systemd/system/pve-scheduler.service

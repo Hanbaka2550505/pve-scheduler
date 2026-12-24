@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 from auth import PASSWORD_FILE, verify_password
+from workflows import Engine
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("PVE_SCHEDULER_DATA", "/var/lib/pve-scheduler"))
@@ -30,6 +31,7 @@ LOGIN_LOCK = threading.Lock()
 LOGIN_FAILURES = {}
 PASSWORD_WORKERS = threading.BoundedSemaphore(4)
 GUEST_LOCK = threading.Lock()
+OPERATION_LOCK = threading.Lock()
 GUEST_CACHE = (0, [])
 STOP = threading.Event()
 LOG = logging.getLogger("pve-scheduler")
@@ -85,6 +87,7 @@ def guests():
             for item in json.loads(p.stdout):
                 result.append({"kind": kind, "vmid": int(item["vmid"]),
                                "name": item.get("name") or f'{kind}-{item["vmid"]}',
+                               "template": bool(item.get("template")),
                                "status": item.get("status", "unknown")})
         result.sort(key=lambda x: x["vmid"])
         GUEST_CACHE = (time.monotonic(), result)
@@ -94,7 +97,7 @@ def guests():
 def check_guest(kind, vmid):
     if kind not in ("qemu", "lxc") or not isinstance(vmid, int) or not 100 <= vmid <= 999999999:
         raise ValueError("无效的客机")
-    if not any(g["kind"] == kind and g["vmid"] == vmid for g in guests()):
+    if not any(g["kind"] == kind and g["vmid"] == vmid and not g["template"] for g in guests()):
         raise ValueError("客机不存在于当前节点")
 
 
@@ -176,6 +179,7 @@ def scheduler():
                         enqueue(con, row, "schedule")
                         con.execute("UPDATE schedules SET last_slot=?, enabled=? WHERE id=?",
                                     (slot, 0 if row["mode"] == "once" else 1, row["id"]))
+            engine.tick(now)
         except Exception:
             LOG.exception("Scheduler tick failed")
         STOP.wait(5)
@@ -196,12 +200,13 @@ def worker():
                 STOP.wait(1)
                 continue
             try:
-                check_guest(row["kind"], row["vmid"])
-                binary = "qm" if row["kind"] == "qemu" else "pct"
-                args = [binary, row["action"], str(row["vmid"])]
-                if row["action"] in ("shutdown", "reboot"):
-                    args += ["--timeout", "120"]
-                proc = command(args, timeout=300)
+                with OPERATION_LOCK:
+                    check_guest(row["kind"], row["vmid"])
+                    binary = "qm" if row["kind"] == "qemu" else "pct"
+                    args = [binary, row["action"], str(row["vmid"])]
+                    if row["action"] in ("shutdown", "reboot"):
+                        args += ["--timeout", "120"]
+                    proc = command(args, timeout=300)
                 status = "success" if proc.returncode == 0 else "failed"
                 output = (proc.stdout + "\n" + proc.stderr).strip()[-16000:]
                 if not output:
@@ -265,7 +270,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def body(self):
         size = int(self.headers.get("Content-Length", "0"))
-        if size < 0 or size > 16384:
+        if size < 0 or size > 1048576:
             raise ValueError("请求过大")
         if self.headers.get_content_type() != "application/json":
             raise ValueError("需要 JSON 请求")
@@ -279,6 +284,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, {"error": "Host 不允许"})
         path = urlsplit(self.path).path
         assets = {"/": ("index.html", "text/html; charset=utf-8"),
+                  "/workflows.js": ("workflows.js", "text/javascript; charset=utf-8"),
                   "/app.js": ("app.js", "text/javascript; charset=utf-8"),
                   "/style.css": ("style.css", "text/css; charset=utf-8")}
         if path in assets:
@@ -292,8 +298,9 @@ class Handler(BaseHTTPRequestHandler):
                 with connect() as con:
                     schedules = [schedule_json(r) for r in con.execute("SELECT * FROM schedules ORDER BY id DESC")]
                     runs = [dict(r) for r in con.execute("SELECT * FROM runs ORDER BY id DESC LIMIT 100")]
+                    workflow_state = engine.state(con)
                 return self.send(200, {"schedules": schedules, "runs": runs, "guests": guests(),
-                                       "node": NODE, "time": stamp(), "csrf": csrf})
+                                       "node": NODE, "time": stamp(), "csrf": csrf, **workflow_state})
             return self.send(404, {"error": "不存在"})
         except Exception as exc:
             LOG.exception("GET failed")
@@ -351,6 +358,9 @@ class Handler(BaseHTTPRequestHandler):
                 with SESSION_LOCK:
                     SESSIONS.pop(key, None)
                 return self.send(200, {"ok": True}, cookie="pves_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0")
+            if path == "/api/workflows" or path.startswith("/api/workflows/"):
+                status, result = engine.api(path, data)
+                return self.send(status, result)
             if path == "/api/schedules":
                 values = validate(data)
                 with connect() as con:
@@ -394,12 +404,17 @@ class TLSServer(ThreadingHTTPServer):
                                             do_handshake_on_connect=False), address
 
 
+engine = Engine(connect, command, check_guest, validate, matches, next_run,
+                NODE, OPERATION_LOCK, STOP)
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     init_db()
+    engine.init()
     if not PASSWORD_FILE.is_file():
         raise SystemExit("Missing administrator password; run install.sh first")
-    for target in (scheduler, worker, worker):
+    for target in (scheduler, worker, worker, engine.worker):
         threading.Thread(target=target, daemon=True).start()
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2

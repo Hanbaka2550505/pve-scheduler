@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PVE 计划中心</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="/workflows.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -24,6 +25,7 @@
       <div class="brand"><div class="logo">P</div><div><strong>PVE 计划中心</strong><small>Guest Scheduler</small></div></div>
       <nav aria-label="主导航">
         <button class="nav active" data-page="schedules"><span>▦</span> 计划任务</button>
+        <button class="nav" data-page="workflows"><span>⇄</span> 协同任务</button>
         <button class="nav" data-page="history"><span>≡</span> 执行记录</button>
       </nav>
       <div class="aside-bottom"><div class="node"><i></i><span id="node">本地节点</span></div><button id="logout" class="subtle">退出登录</button></div>
@@ -56,6 +58,31 @@
       <label class="check"><input id="isEnabled" type="checkbox" checked> 保存后启用</label>
       <p id="editError" class="error" role="alert"></p>
       <div class="dialog-actions"><button type="button" id="cancel" class="subtle">取消</button><button class="primary" type="submit">保存计划</button></div>
+    </form>
+  </dialog>
+  <dialog id="workflowEditor">
+    <form id="workflowForm">
+      <div class="dialog-head"><h2 id="workflowTitle">新建协同任务</h2><button type="button" id="workflowClose" class="subtle">✕</button></div>
+      <label>任务名称<input id="wfName" maxlength="80" required></label>
+      <label>虚拟机<select id="wfGuest" required></select></label>
+      <label>触发方式<select id="wfMode">
+        <option value="daily">每天</option><option value="weekly">每周</option>
+        <option value="once">单次</option><option value="boot">宿主机启动后</option>
+      </select></label>
+      <label id="wfTimeField">执行时间<input id="wfTime" type="time" value="23:00"></label>
+      <fieldset id="wfDaysField" hidden><legend>执行星期</legend><div id="wfDays" class="days"></div></fieldset>
+      <label id="wfDateField" hidden>执行日期<input id="wfDate" type="date"></label>
+      <label>步骤模板<select id="wfPreset">
+        <option value="">自定义步骤</option><option value="shutdown">关闭虚拟机后关闭宿主机</option>
+        <option value="reboot">关闭虚拟机后重启宿主机</option><option value="boot">宿主机启动后启动虚拟机</option>
+        <option value="custom">宿主机与虚拟机脚本</option>
+      </select></label>
+      <div class="panel-head"><h3>按顺序执行</h3><button type="button" id="wfAdd" class="subtle">＋ 添加步骤</button></div>
+      <p class="muted">步骤失败时停止。宿主机电源操作须放在最后，并先关闭所选虚拟机。</p>
+      <div id="wfSteps"></div>
+      <label class="check"><input id="wfEnabled" type="checkbox" checked> 保存后启用</label>
+      <p id="wfError" class="error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" id="wfCancel" class="subtle">取消</button><button class="primary" type="submit">保存任务</button></div>
     </form>
   </dialog>
   <dialog id="detail">
