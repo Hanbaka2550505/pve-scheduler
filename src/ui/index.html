@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PVE 计划中心</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="login" class="login">
+    <form id="loginForm" class="login-box">
+      <div class="logo">P</div>
+      <p class="eyebrow">PROXMOX · SCHEDULER</p>
+      <h1>登录计划中心</h1>
+      <p class="muted">输入安装时生成的访问令牌。</p>
+      <label>访问令牌<input id="token" type="password" autocomplete="current-password" required></label>
+      <p id="loginError" class="error" role="alert"></p>
+      <button class="primary" type="submit">登录</button>
+    </form>
+  </div>
+  <div id="app" class="shell" hidden>
+    <aside>
+      <div class="brand"><div class="logo">P</div><div><strong>PVE 计划中心</strong><small>Guest Scheduler</small></div></div>
+      <nav aria-label="主导航">
+        <button class="nav active" data-page="schedules"><span>▦</span> 计划任务</button>
+        <button class="nav" data-page="history"><span>≡</span> 执行记录</button>
+      </nav>
+      <div class="aside-bottom"><div class="node"><i></i><span id="node">本地节点</span></div><button id="logout" class="subtle">退出登录</button></div>
+    </aside>
+    <main>
+      <header><div><p class="eyebrow">GUEST OPERATIONS</p><h1 id="title">计划任务</h1><p id="subtitle" class="muted">管理本节点虚拟机与容器的定时操作。</p></div>
+        <button id="create" class="primary">＋ 新建计划</button></header>
+      <section class="stats" aria-label="任务概览">
+        <div><small>计划总数</small><strong id="total">0</strong></div>
+        <div><small>已启用</small><strong id="enabled">0</strong></div>
+        <div><small>最近执行</small><strong id="recent">—</strong></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2 id="panelTitle">计划列表</h2><button id="refresh" class="subtle">↻ 刷新</button></div>
+        <div id="list"></div>
+      </section>
+      <p class="foot" id="clock"></p>
+    </main>
+  </div>
+  <dialog id="editor">
+    <form id="editForm">
+      <div class="dialog-head"><h2 id="editorTitle">新建计划</h2><button type="button" id="close" class="subtle" aria-label="关闭">✕</button></div>
+      <label>任务名称<input id="name" maxlength="80" required placeholder="例如：晚间关闭飞牛"></label>
+      <label>客机<select id="guest" required></select></label>
+      <label>操作<select id="action"><option value="start">启动</option><option value="shutdown">正常关机</option><option value="reboot">重启</option></select></label>
+      <label>计划类型<select id="mode"><option value="daily">每天</option><option value="weekly">每周</option><option value="once">单次</option></select></label>
+      <label>执行时间<input id="at" type="time" value="23:00" required></label>
+      <fieldset id="weekdays" hidden><legend>执行星期</legend><div class="days"></div></fieldset>
+      <label id="dateField" hidden>执行日期<input id="date" type="date"></label>
+      <label class="check"><input id="isEnabled" type="checkbox" checked> 保存后启用</label>
+      <p id="editError" class="error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" id="cancel" class="subtle">取消</button><button class="primary" type="submit">保存计划</button></div>
+    </form>
+  </dialog>
+  <dialog id="detail">
+    <div class="dialog-head"><h2>执行详情</h2><button id="detailClose" class="subtle">✕</button></div>
+    <p id="detailMeta" class="muted"></p><pre id="detailText"></pre>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

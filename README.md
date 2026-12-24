@@ -54,3 +54,18 @@ curl -fsSL https://raw.githubusercontent.com/Hanbaka2550505/pve-scheduler/main/u
 - `pve-scheduler.zip`：源码和中文说明。
 
 要求 PVE、Python 3.9+、systemd、ip 和 openssl。服务以 root 调用本机 PVE 管理命令。计划按宿主机本地时间执行，停机期间错过的任务不会补执行。
+
+## 源码与打包
+
+- `src/`：服务、网页和安装卸载源码。
+- `tools/deploy-template.sh`：一键部署脚本模板。
+- `tools/build.py`：生成根目录的部署脚本、卸载脚本和源码压缩包。
+
+修改源码后，在仓库根目录执行：
+
+```sh
+python3 tools/build.py
+```
+
+提交源码和生成的文件后，一键部署命令即可使用新版本。
+
