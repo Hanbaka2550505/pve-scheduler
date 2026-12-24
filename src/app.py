@@ -170,16 +170,7 @@ def enqueue(con, row, source):
 def scheduler():
     while not STOP.is_set():
         try:
-            now = dt.datetime.now()
-            slot = now.strftime("%Y-%m-%d %H:%M")
-            with connect() as con:
-                con.execute("BEGIN IMMEDIATE")
-                for row in con.execute("SELECT * FROM schedules WHERE enabled=1").fetchall():
-                    if matches(row, now) and row["last_slot"] != slot:
-                        enqueue(con, row, "schedule")
-                        con.execute("UPDATE schedules SET last_slot=?, enabled=? WHERE id=?",
-                                    (slot, 0 if row["mode"] == "once" else 1, row["id"]))
-            engine.tick(now)
+            engine.tick(dt.datetime.now())
         except Exception:
             LOG.exception("Scheduler tick failed")
         STOP.wait(5)
@@ -296,10 +287,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/state":
                 with connect() as con:
-                    schedules = [schedule_json(r) for r in con.execute("SELECT * FROM schedules ORDER BY id DESC")]
-                    runs = [dict(r) for r in con.execute("SELECT * FROM runs ORDER BY id DESC LIMIT 100")]
                     workflow_state = engine.state(con)
-                return self.send(200, {"schedules": schedules, "runs": runs, "guests": guests(),
+                return self.send(200, {"guests": guests(),
                                        "node": NODE, "time": stamp(), "csrf": csrf, **workflow_state})
             return self.send(404, {"error": "不存在"})
         except Exception as exc:
@@ -361,33 +350,11 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/workflows" or path.startswith("/api/workflows/"):
                 status, result = engine.api(path, data)
                 return self.send(status, result)
-            if path == "/api/schedules":
-                values = validate(data)
-                with connect() as con:
-                    con.execute("""INSERT INTO schedules(name,kind,vmid,action,mode,at,days,date,enabled)
-                                   VALUES(?,?,?,?,?,?,?,?,?)""", values)
-                return self.send(200, {"ok": True})
-            match = re.fullmatch(r"/api/schedules/(\d+)/(edit|toggle|delete|run)", path)
-            if match:
-                ident, operation = int(match[1]), match[2]
-                values = validate(data) if operation == "edit" else None
-                with connect() as con:
-                    con.execute("BEGIN IMMEDIATE")
-                    row = con.execute("SELECT * FROM schedules WHERE id=?", (ident,)).fetchone()
-                    if not row:
-                        return self.send(404, {"error": "任务不存在"})
-                    if operation == "edit":
-                        con.execute("""UPDATE schedules SET name=?,kind=?,vmid=?,action=?,mode=?,at=?,days=?,date=?,enabled=?
-                                       WHERE id=?""", (*values, ident))
-                    elif operation == "toggle":
-                        if not row["enabled"] and row["mode"] == "once" and next_run({**dict(row), "enabled": 1}) is None:
-                            raise ValueError("单次计划已过期，请编辑日期")
-                        con.execute("UPDATE schedules SET enabled=1-enabled WHERE id=?", (ident,))
-                    elif operation == "delete":
-                        con.execute("DELETE FROM schedules WHERE id=?", (ident,))
-                    else:
-                        enqueue(con, row, "manual")
-                return self.send(200, {"ok": True})
+            if path == "/api/scripts" or path.startswith("/api/scripts/"):
+                status, result = engine.scripts_api(path, data)
+                return self.send(status, result)
+            if path == "/api/schedules" or path.startswith("/api/schedules/"):
+                return self.send(410, {"error": "计划已合并，请刷新页面"})
             return self.send(404, {"error": "不存在"})
         except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
             return self.send(400, {"error": str(exc)})

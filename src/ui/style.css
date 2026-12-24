@@ -66,8 +66,10 @@ input,select{width:100%;border:1px solid #c9d6e2;border-radius:8px;padding:9px 1
 dialog{width:min(470px,calc(100% - 28px));padding:23px;color:inherit;max-height:90vh;overflow:auto}
 dialog::backdrop{background:#13283b80}
 #editForm{display:grid;gap:13px}
-#workflowEditor{width:min(650px,calc(100% - 28px))}
-#workflowForm,.wf-fields{display:grid;gap:13px}
+.editor-form,.wf-fields{display:grid;gap:13px}
+#planEditor,#scriptEditor{width:min(650px,calc(100% - 28px))}
+.editor-form textarea{width:100%;resize:vertical;border:1px solid #c9d6e2;border-radius:8px;padding:10px;font:13px/1.5 monospace}
+.badge.submitted{background:#e0edff;color:#17599c}
 .wf-step{border:1px solid #d5dfe8;border-radius:10px;padding:12px;margin:8px 0;display:grid;gap:10px}
 .wf-step .panel-head{padding:0;border:0;gap:8px}
 .wf-step .panel-head select{flex:1}

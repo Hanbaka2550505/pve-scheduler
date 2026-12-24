@@ -11,10 +11,8 @@
 <body>
   <div id="login" class="login">
     <form id="loginForm" class="login-box">
-      <div class="logo">P</div>
-      <p class="eyebrow">PROXMOX · SCHEDULER</p>
+      <div class="logo">P</div><p class="eyebrow">PROXMOX · SCHEDULER</p>
       <h1>登录计划中心</h1>
-      <p class="muted">输入安装时设置的登录密码。</p>
       <label>登录密码<input id="password" type="password" autocomplete="current-password" required></label>
       <p id="loginError" class="error" role="alert"></p>
       <button class="primary" type="submit">登录</button>
@@ -24,65 +22,55 @@
     <aside>
       <div class="brand"><div class="logo">P</div><div><strong>PVE 计划中心</strong><small>Guest Scheduler</small></div></div>
       <nav aria-label="主导航">
-        <button class="nav active" data-page="schedules"><span>▦</span> 计划任务</button>
-        <button class="nav" data-page="workflows"><span>⇄</span> 协同任务</button>
+        <button class="nav active" data-page="plans"><span>▦</span> 计划任务</button>
+        <button class="nav" data-page="scripts"><span>⌘</span> 自定义脚本</button>
         <button class="nav" data-page="history"><span>≡</span> 执行记录</button>
       </nav>
       <div class="aside-bottom"><div class="node"><i></i><span id="node">本地节点</span></div><button id="logout" class="subtle">退出登录</button></div>
     </aside>
     <main>
-      <header><div><p class="eyebrow">GUEST OPERATIONS</p><h1 id="title">计划任务</h1><p id="subtitle" class="muted">管理本节点虚拟机与容器的定时操作。</p></div>
-        <button id="create" class="primary">＋ 新建计划</button></header>
-      <section class="stats" aria-label="任务概览">
+      <header><div><p class="eyebrow">PVE SCHEDULER</p><h1 id="title"></h1><p id="subtitle" class="muted"></p></div>
+        <button id="create" class="primary"></button></header>
+      <section class="stats" id="stats">
         <div><small>计划总数</small><strong id="total">0</strong></div>
         <div><small>已启用</small><strong id="enabled">0</strong></div>
-        <div><small>最近执行</small><strong id="recent">—</strong></div>
+        <div><small>脚本库</small><strong id="scriptCount">0</strong></div>
       </section>
       <section class="panel">
-        <div class="panel-head"><h2 id="panelTitle">计划列表</h2><button id="refresh" class="subtle">↻ 刷新</button></div>
+        <div class="panel-head"><h2 id="panelTitle"></h2><button id="refresh" class="subtle">↻ 刷新</button></div>
         <div id="list"></div>
       </section>
       <p class="foot" id="clock"></p>
     </main>
   </div>
-  <dialog id="editor">
-    <form id="editForm">
-      <div class="dialog-head"><h2 id="editorTitle">新建计划</h2><button type="button" id="close" class="subtle" aria-label="关闭">✕</button></div>
-      <label>任务名称<input id="name" maxlength="80" required placeholder="例如：晚间关闭飞牛"></label>
-      <label>客机<select id="guest" required></select></label>
-      <label>操作<select id="action"><option value="start">启动</option><option value="shutdown">正常关机</option><option value="reboot">重启</option></select></label>
-      <label>计划类型<select id="mode"><option value="daily">每天</option><option value="weekly">每周</option><option value="once">单次</option></select></label>
-      <label>执行时间<input id="at" type="time" value="23:00" required></label>
-      <fieldset id="weekdays" hidden><legend>执行星期</legend><div class="days"></div></fieldset>
-      <label id="dateField" hidden>执行日期<input id="date" type="date"></label>
-      <label class="check"><input id="isEnabled" type="checkbox" checked> 保存后启用</label>
-      <p id="editError" class="error" role="alert"></p>
-      <div class="dialog-actions"><button type="button" id="cancel" class="subtle">取消</button><button class="primary" type="submit">保存计划</button></div>
+  <dialog id="planEditor">
+    <form id="planForm" class="editor-form">
+      <div class="dialog-head"><h2 id="planTitle">新建计划</h2><button type="button" id="planClose" class="subtle">✕</button></div>
+      <label>计划名称<input id="planName" maxlength="80" required></label>
+      <label>执行对象<select id="planTarget"><option value="qemu">虚拟机</option><option value="lxc">LXC 容器</option><option value="host">宿主机</option></select></label>
+      <label id="planGuestField">客机<select id="planGuest"></select></label>
+      <label>触发方式<select id="planMode"><option value="daily">每天</option><option value="weekly">每周</option><option value="once">单次</option><option value="boot">宿主机启动后</option></select></label>
+      <label id="planTimeField">执行时间<input id="planTime" type="time" value="23:00"></label>
+      <fieldset id="planDaysField" hidden><legend>执行星期</legend><div id="planDays" class="days"></div></fieldset>
+      <label id="planDateField" hidden>执行日期<input id="planDate" type="date"></label>
+      <div class="panel-head"><h3>执行步骤</h3><button type="button" id="addStep" class="subtle">＋ 添加步骤</button></div>
+      <p class="muted">按顺序执行，失败时停止。宿主机电源操作必须放在最后。</p>
+      <div id="steps"></div>
+      <label class="check"><input id="planEnabled" type="checkbox" checked> 保存后启用</label>
+      <p id="planError" class="error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" id="planCancel" class="subtle">取消</button><button class="primary" type="submit">保存计划</button></div>
     </form>
   </dialog>
-  <dialog id="workflowEditor">
-    <form id="workflowForm">
-      <div class="dialog-head"><h2 id="workflowTitle">新建协同任务</h2><button type="button" id="workflowClose" class="subtle">✕</button></div>
-      <label>任务名称<input id="wfName" maxlength="80" required></label>
-      <label>虚拟机<select id="wfGuest" required></select></label>
-      <label>触发方式<select id="wfMode">
-        <option value="daily">每天</option><option value="weekly">每周</option>
-        <option value="once">单次</option><option value="boot">宿主机启动后</option>
-      </select></label>
-      <label id="wfTimeField">执行时间<input id="wfTime" type="time" value="23:00"></label>
-      <fieldset id="wfDaysField" hidden><legend>执行星期</legend><div id="wfDays" class="days"></div></fieldset>
-      <label id="wfDateField" hidden>执行日期<input id="wfDate" type="date"></label>
-      <label>步骤模板<select id="wfPreset">
-        <option value="">自定义步骤</option><option value="shutdown">关闭虚拟机后关闭宿主机</option>
-        <option value="reboot">关闭虚拟机后重启宿主机</option><option value="boot">宿主机启动后启动虚拟机</option>
-        <option value="custom">宿主机与虚拟机脚本</option>
-      </select></label>
-      <div class="panel-head"><h3>按顺序执行</h3><button type="button" id="wfAdd" class="subtle">＋ 添加步骤</button></div>
-      <p class="muted">步骤失败时停止。宿主机电源操作须放在最后，并先关闭所选虚拟机。</p>
-      <div id="wfSteps"></div>
-      <label class="check"><input id="wfEnabled" type="checkbox" checked> 保存后启用</label>
-      <p id="wfError" class="error" role="alert"></p>
-      <div class="dialog-actions"><button type="button" id="wfCancel" class="subtle">取消</button><button class="primary" type="submit">保存任务</button></div>
+  <dialog id="scriptEditor">
+    <form id="scriptForm" class="editor-form">
+      <div class="dialog-head"><h2 id="scriptTitle">新建脚本</h2><button type="button" id="scriptClose" class="subtle">✕</button></div>
+      <label>脚本名称<input id="scriptName" maxlength="80" required></label>
+      <label>执行对象<select id="scriptTarget"><option value="host">宿主机</option><option value="qemu">虚拟机</option><option value="lxc">LXC 容器</option></select></label>
+      <label>脚本语言<select id="scriptShell"><option value="sh">Linux /bin/sh</option><option value="powershell">Windows PowerShell</option></select></label>
+      <label>脚本内容<textarea id="scriptBody" rows="12" required spellcheck="false"></textarea></label>
+      <p class="muted">脚本以宿主机或客机的管理员权限执行。请勿填写密码等秘密。</p>
+      <p id="scriptError" class="error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" id="scriptCancel" class="subtle">取消</button><button class="primary" type="submit">保存脚本</button></div>
     </form>
   </dialog>
   <dialog id="detail">

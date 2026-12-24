@@ -1,177 +1,210 @@
-const wfTypes = {
-  vm_start: "启动虚拟机", vm_shutdown: "正常关闭虚拟机", vm_reboot: "重启虚拟机",
-  host_script: "宿主机执行脚本", guest_script: "虚拟机执行脚本",
-  host_shutdown: "关闭宿主机", host_reboot: "重启宿主机"
-};
-let wfEditing = null;
+const stepNames = {vm_start: "启动客机", vm_shutdown: "正常关闭客机", vm_reboot: "重启客机",
+  host_script: "宿主机执行脚本", guest_script: "客机执行脚本",
+  host_shutdown: "关闭宿主机", host_reboot: "重启宿主机"};
+let editingPlan = null, editingScript = null, lastTarget = "qemu";
 
-function wfModeFields() {
-  const mode = $("wfMode").value;
-  $("wfTimeField").hidden = mode === "boot";
-  $("wfTime").required = mode !== "boot";
-  $("wfDaysField").hidden = mode !== "weekly";
-  $("wfDateField").hidden = mode !== "once";
-  $("wfDate").required = mode === "once";
+function option(value, title) {
+  const n = el("option", title); n.value = value; return n;
 }
-
-function wfStep(data = {type: "vm_start"}) {
-  const row = el("section", null, "wf-step");
-  const head = el("div", null, "panel-head");
-  const select = el("select");
-  Object.entries(wfTypes).forEach(([value, title]) => {
-    const opt = el("option", title); opt.value = value; select.append(opt);
+function field(title, control) {
+  const label = el("label", title); label.append(control); return label;
+}
+function planTargetFields() {
+  const target = $("planTarget").value;
+  $("planGuestField").hidden = target === "host";
+  $("planGuest").required = target !== "host";
+  $("planGuest").replaceChildren();
+  state.guests.filter(g => g.kind === target && !g.template).forEach(g =>
+    $("planGuest").append(option(g.vmid, g.vmid + " · " + g.name)));
+}
+function planModeFields() {
+  const mode = $("planMode").value;
+  $("planTimeField").hidden = mode === "boot"; $("planTime").required = mode !== "boot";
+  $("planDaysField").hidden = mode !== "weekly";
+  $("planDateField").hidden = mode !== "once"; $("planDate").required = mode === "once";
+}
+function addPlanStep(data = {}) {
+  if ($("steps").children.length >= 12) return toast("最多 12 个步骤");
+  const target = $("planTarget").value, row = el("section", null, "wf-step");
+  const head = el("div", null, "panel-head"), type = el("select");
+  Object.entries(stepNames).forEach(([key, title]) => {
+    if (target !== "host" || !["vm_start", "vm_shutdown", "vm_reboot", "guest_script"].includes(key))
+      type.append(option(key, title));
   });
-  select.value = data.type;
+  type.value = data.type || (target === "host" ? "host_script" : "vm_start");
   const actions = el("div", null, "actions");
   actions.append(button("↑", () => {
     if (row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling);
   }), button("↓", () => {
     if (row.nextElementSibling) row.parentNode.insertBefore(row.nextElementSibling, row);
   }), button("移除", () => row.remove(), "mini danger"));
-  head.append(select, actions);
-  const fields = el("div", null, "wf-fields");
-  const script = el("textarea");
-  script.rows = 6; script.placeholder = "输入脚本内容"; script.value = data.script || "";
-  const scriptLabel = el("label", "脚本内容"); scriptLabel.append(script);
+  head.append(type, actions);
+  const fields = el("div", null, "wf-fields"), source = el("select"), shell = el("select");
+  shell.append(option("sh", "Linux /bin/sh"), option("powershell", "Windows PowerShell"));
+  const body = el("textarea"); body.rows = 6; body.spellcheck = false; body.value = data.script || "";
   const timeout = el("input"); timeout.type = "number"; timeout.min = "10"; timeout.max = "3600";
   timeout.value = data.timeout || 300;
-  const timeoutLabel = el("label", "超时秒数"); timeoutLabel.append(timeout);
-  const shell = el("select");
-  [["sh", "Linux /bin/sh"], ["powershell", "Windows PowerShell"]].forEach(([value, title]) => {
-    const opt = el("option", title); opt.value = value; shell.append(opt);
-  });
-  shell.value = data.shell || "sh";
-  const shellLabel = el("label", "虚拟机脚本语言"); shellLabel.append(shell);
-  fields.append(shellLabel, scriptLabel, timeoutLabel);
-  const update = () => {
-    const type = select.value;
-    const isScript = type === "host_script" || type === "guest_script";
-    fields.hidden = !isScript;
-    shellLabel.hidden = type !== "guest_script";
-    script.required = isScript;
-    timeout.required = isScript;
-    if (!isScript) { script.required = false; timeout.required = false; }
-  };
-  select.addEventListener("change", update);
+  const shellField = field("脚本语言", shell), bodyField = field("直接编写脚本", body);
+  const sourceField = field("脚本来源", source);
+  fields.append(sourceField, shellField, bodyField, field("超时秒数", timeout));
+  function updateSource() {
+    const inline = source.value === "";
+    const guestWindows = type.value === "guest_script" && target === "qemu";
+    shellField.hidden = !inline || !guestWindows;
+    bodyField.hidden = !inline;
+    body.required = inline && !fields.hidden;
+    body.disabled = !inline || fields.hidden;
+    shell.value = guestWindows ? (data.shell || "sh") : "sh";
+  }
+  function updateType(initial = false) {
+    const script = ["host_script", "guest_script"].includes(type.value);
+    fields.hidden = !script; timeout.required = script; timeout.disabled = !script;
+    const expected = type.value === "host_script" ? "host" : target;
+    source.replaceChildren(option("", "直接编写"));
+    if (script) state.scripts.filter(s => s.target === expected).forEach(s =>
+      source.append(option(s.id, s.name)));
+    if (initial && data.script_id != null) source.value = String(data.script_id);
+    updateSource();
+  }
+  type.addEventListener("change", () => updateType());
+  source.addEventListener("change", updateSource);
   row.append(head, fields);
   row.readStep = () => {
-    const result = {type: select.value};
-    if (["host_script", "guest_script"].includes(result.type)) {
-      result.script = script.value; result.timeout = Number(timeout.value);
-      if (result.type === "guest_script") result.shell = shell.value;
+    const s = {type: type.value};
+    if (["host_script", "guest_script"].includes(type.value)) {
+      s.timeout = Number(timeout.value);
+      if (source.value) s.script_id = Number(source.value);
+      else {
+        s.script = body.value;
+        if (type.value === "guest_script") s.shell = target === "qemu" ? shell.value : "sh";
+      }
     }
-    return result;
+    return s;
   };
-  update();
-  return row;
+  updateType(true); $("steps").append(row);
 }
-
-function openWorkflow(item = null) {
-  const vms = state.guests.filter(g => g.kind === "qemu" && !g.template);
-  if (!vms.length) return toast("当前节点没有可选虚拟机");
-  wfEditing = item ? item.id : null;
-  $("workflowTitle").textContent = item ? "编辑协同任务" : "新建协同任务";
-  $("wfName").value = item ? item.name : "";
-  $("wfGuest").replaceChildren();
-  vms.forEach(g => {
-    const opt = el("option", g.vmid + " · " + g.name); opt.value = g.vmid; $("wfGuest").append(opt);
+function openPlan(p = null) {
+  editingPlan = p ? p.id : null;
+  $("planTitle").textContent = p ? "编辑计划" : "新建计划";
+  $("planName").value = p ? p.name : "";
+  $("planTarget").value = p ? p.target : "qemu"; lastTarget = $("planTarget").value;
+  planTargetFields();
+  if (p && p.target !== "host") $("planGuest").value = String(p.vmid);
+  $("planMode").value = p ? p.mode : "daily";
+  $("planTime").value = p && p.at ? p.at : "23:00";
+  $("planDate").value = p && p.date ? p.date : state.time.slice(0, 10);
+  $("planEnabled").checked = p ? p.enabled : true;
+  $("planDays").querySelectorAll("input").forEach((n, i) => n.checked = !!p && p.days.includes(i));
+  $("steps").replaceChildren();
+  (p ? p.steps : [{type: lastTarget === "host" ? "host_script" : "vm_start"}]).forEach(addPlanStep);
+  $("planError").textContent = ""; planModeFields(); $("planEditor").showModal();
+}
+async function planAction(p, op) {
+  if ((op === "run" || op === "delete" || (op === "toggle" && !p.enabled)) &&
+      !confirm((op === "run" ? "立即执行" : op === "delete" ? "删除" : "启用") + "计划“" + p.name + "”？")) return;
+  try {
+    await api("/api/workflows/" + p.id + "/" + op, {});
+    toast(op === "run" ? "已加入执行队列" : "计划已更新"); await refresh();
+  } catch (e) { toast(e.message); }
+}
+function stepText(s) {
+  const script = s.script_id && state.scripts.find(x => x.id === s.script_id);
+  return stepNames[s.type] + (script ? "（" + script.name + "）" : "");
+}
+function renderPlans() {
+  if (!state.workflows.length) return $("list").append(el("p", "暂无计划，点击新建计划。", "empty"));
+  const body = table(["计划", "执行对象", "触发", "步骤", "下次执行", "状态", "操作"]);
+  state.workflows.forEach(p => {
+    const tr = el("tr"); cell(tr, p.name); cell(tr, targetName(p.target, p.vmid));
+    cell(tr, scheduleText(p)); cell(tr, p.steps.map(stepText).join(" → ")); cell(tr, p.next_run);
+    cell(tr, p.enabled ? "启用" : "停用");
+    const actions = el("div", null, "actions");
+    actions.append(button("编辑", () => openPlan(p)), button(p.enabled ? "停用" : "启用", () => planAction(p, "toggle")),
+      button("执行", () => planAction(p, "run")), button("删除", () => planAction(p, "delete"), "mini danger"));
+    cell(tr, actions); body.append(tr);
   });
-  if (item) $("wfGuest").value = item.vmid;
-  $("wfMode").value = item ? item.mode : "daily";
-  $("wfTime").value = item && item.at ? item.at : "23:00";
-  $("wfDate").value = item && item.date ? item.date : state.time.slice(0, 10);
-  $("wfEnabled").checked = item ? item.enabled : true;
-  $("wfDays").querySelectorAll("input").forEach((input, i) => input.checked = !!item && item.days.includes(i));
-  $("wfSteps").replaceChildren(...(item ? item.steps : [{type: "vm_start"}]).map(wfStep));
-  $("wfPreset").value = "";
-  $("wfError").textContent = "";
-  wfModeFields();
-  $("workflowEditor").showModal();
 }
-
-function renderWorkflows() {
-  const items = state.workflows || [];
-  const runs = state.workflow_runs || [];
-  $("node").textContent = state.node;
-  $("total").textContent = items.length;
-  $("enabled").textContent = items.filter(w => w.enabled).length;
-  $("recent").textContent = runs.length ? (labels[runs[0].status] || runs[0].status) : "—";
-  $("clock").textContent = "节点时间：" + state.time;
-  $("title").textContent = "协同任务";
-  $("subtitle").textContent = "编排宿主机与指定虚拟机的操作和脚本。";
-  $("panelTitle").textContent = "协同计划";
-  $("create").hidden = false;
-  document.querySelectorAll(".nav").forEach(b => b.classList.toggle("active", b.dataset.page === page));
-  $("list").replaceChildren();
-  async function operateWf(w, op) {
-    if ((op === "run" || op === "delete") && !confirm((op === "run" ? "立即执行" : "删除") + "协同任务“" + w.name + "”？")) return;
-    try {
-      await api("/api/workflows/" + w.id + "/" + op, {});
-      toast(op === "run" ? "已加入执行队列" : "任务已更新");
-      await refresh(true);
-    } catch (e) { toast(e.message); }
-  }
-  if (!items.length) $("list").append(el("p", "暂无协同任务，点击新建计划开始。", "empty"));
-  else {
-    const body = table(["任务", "虚拟机", "触发", "步骤", "状态", "操作"]);
-    items.forEach(w => {
-      const tr = el("tr");
-      cell(tr, w.name); cell(tr, guestName("qemu", w.vmid));
-      cell(tr, w.mode === "boot" ? "宿主机启动后" : scheduleText(w));
-      cell(tr, w.steps.map(s => wfTypes[s.type]).join(" → "));
-      cell(tr, badge(w.enabled ? "启用" : "停用", w.enabled ? "on" : ""));
-      const actions = el("div", null, "actions");
-      actions.append(button("编辑", () => openWorkflow(w)), button(w.enabled ? "停用" : "启用", () => operateWf(w, "toggle")),
-        button("执行", () => operateWf(w, "run")), button("删除", () => operateWf(w, "delete"), "mini danger"));
-      cell(tr, actions); body.append(tr);
-    });
-  }
-  $("list").append(el("h3", "协同执行记录"));
-  if (!runs.length) return $("list").append(el("p", "暂无执行记录", "empty"));
-  const body = table(["任务", "虚拟机", "时间", "状态", "详情"]);
-  runs.forEach(r => {
-    const tr = el("tr");
-    cell(tr, r.name); cell(tr, r.vmid); cell(tr, r.created);
-    cell(tr, badge(labels[r.status] || (r.status === "submitted" ? "电源操作已提交" : r.status), r.status));
+function scriptLanguageFields() {
+  const qemu = $("scriptTarget").value === "qemu";
+  $("scriptShell").querySelector('option[value="powershell"]').disabled = !qemu;
+  if (!qemu) $("scriptShell").value = "sh";
+}
+function openScript(s = null) {
+  editingScript = s ? s.id : null;
+  $("scriptTitle").textContent = s ? "编辑脚本" : "新建脚本";
+  $("scriptName").value = s ? s.name : "";
+  $("scriptTarget").value = s ? s.target : "host";
+  $("scriptShell").value = s ? s.shell : "sh";
+  $("scriptTarget").disabled = $("scriptShell").disabled = !!s;
+  $("scriptBody").value = s ? s.body : "";
+  $("scriptError").textContent = ""; scriptLanguageFields(); $("scriptEditor").showModal();
+}
+function renderScripts() {
+  if (!state.scripts.length) return $("list").append(el("p", "暂无脚本，点击新建脚本。", "empty"));
+  const body = table(["脚本", "执行对象", "语言", "更新时间", "操作"]);
+  state.scripts.forEach(s => {
+    const tr = el("tr"); cell(tr, s.name); cell(tr, targets[s.target]);
+    cell(tr, s.shell === "sh" ? "/bin/sh" : "PowerShell"); cell(tr, s.updated);
+    const actions = el("div", null, "actions");
+    actions.append(button("编辑", () => openScript(s)), button("删除", async () => {
+      if (!confirm("删除脚本“" + s.name + "”？")) return;
+      try { await api("/api/scripts/" + s.id + "/delete", {}); toast("脚本已删除"); await refresh(); }
+      catch (e) { toast(e.message); }
+    }, "mini danger"));
+    cell(tr, actions); body.append(tr);
+  });
+}
+function renderHistory() {
+  if (!state.workflow_runs.length) return $("list").append(el("p", "暂无执行记录。", "empty"));
+  const body = table(["计划", "执行对象", "时间", "状态", "详情"]);
+  state.workflow_runs.forEach(r => {
+    const tr = el("tr"); cell(tr, r.name); cell(tr, targetName(r.target, r.vmid));
+    cell(tr, r.created); cell(tr, statuses[r.status] || r.status);
     cell(tr, button("查看", () => {
-      $("detailMeta").textContent = r.name;
-      $("detailText").textContent = r.output || "暂无输出";
-      $("detail").showModal();
-    }));
-    body.append(tr);
+      $("detailMeta").textContent = r.name + " · " + (statuses[r.status] || r.status);
+      $("detailText").textContent = r.output || "暂无输出"; $("detail").showModal();
+    })); body.append(tr);
   });
 }
-
-function initWorkflowUI() {
-  weekdays.forEach((day, i) => {
-    const label = el("label", null, "day"), input = el("input");
-    input.type = "checkbox"; input.value = i;
-    label.append(input, document.createTextNode(day)); $("wfDays").append(label);
+function initEditors() {
+  daysOfWeek.forEach((day, i) => {
+    const label = el("label", null, "day"), input = el("input"); input.type = "checkbox"; input.value = i;
+    label.append(input, document.createTextNode(day)); $("planDays").append(label);
   });
-  $("wfMode").addEventListener("change", wfModeFields);
-  $("wfAdd").addEventListener("click", () => {
-    if ($("wfSteps").children.length >= 12) return toast("最多 12 个步骤");
-    $("wfSteps").append(wfStep());
+  $("planTarget").addEventListener("change", () => {
+    const target = $("planTarget").value;
+    if ($("steps").children.length && !confirm("切换执行对象会清空步骤，继续？")) {
+      $("planTarget").value = lastTarget; return;
+    }
+    lastTarget = target; planTargetFields(); $("steps").replaceChildren(); addPlanStep();
   });
-  $("wfPreset").addEventListener("change", () => {
-    const preset = $("wfPreset").value;
-    const plans = {shutdown: ["vm_shutdown", "host_shutdown"], reboot: ["vm_shutdown", "host_reboot"], boot: ["vm_start"], custom: ["host_script", "guest_script"]};
-    if (!plans[preset]) return;
-    $("wfSteps").replaceChildren(...plans[preset].map(type => wfStep({type})));
-    if (preset === "boot") { $("wfMode").value = "boot"; wfModeFields(); }
-  });
-  ["workflowClose", "wfCancel"].forEach(id => $(id).addEventListener("click", () => $("workflowEditor").close()));
-  $("workflowForm").addEventListener("submit", async e => {
+  $("planMode").addEventListener("change", planModeFields);
+  $("addStep").addEventListener("click", () => addPlanStep());
+  ["planClose", "planCancel"].forEach(id => $(id).addEventListener("click", () => $("planEditor").close()));
+  ["scriptClose", "scriptCancel"].forEach(id => $(id).addEventListener("click", () => $("scriptEditor").close()));
+  $("scriptTarget").addEventListener("change", scriptLanguageFields);
+  $("planForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const steps = [...$("wfSteps").children].map(row => row.readStep());
-    if (steps.some(s => s.type === "host_shutdown" || s.type === "host_reboot") &&
-        !confirm("此计划会关闭或重启宿主机，并影响其他客机。确定保存？")) return;
-    const data = {name: $("wfName").value, vmid: Number($("wfGuest").value), mode: $("wfMode").value,
-      at: $("wfTime").value, date: $("wfDate").value, enabled: $("wfEnabled").checked, steps,
-      days: [...$("wfDays").querySelectorAll("input:checked")].map(x => Number(x.value))};
+    const steps = [...$("steps").children].map(row => row.readStep());
+    if (!steps.length) { $("planError").textContent = "请添加步骤"; return; }
+    if (steps.some(s => ["host_shutdown", "host_reboot"].includes(s.type)) &&
+        !confirm("此计划会关闭或重启宿主机，影响其他客机。确定保存？")) return;
+    const data = {name: $("planName").value, target: $("planTarget").value, vmid: Number($("planGuest").value),
+      mode: $("planMode").value, at: $("planTime").value, date: $("planDate").value,
+      days: [...$("planDays").querySelectorAll("input:checked")].map(n => Number(n.value)),
+      enabled: $("planEnabled").checked, steps};
     try {
-      await api(wfEditing ? "/api/workflows/" + wfEditing + "/edit" : "/api/workflows", data);
-      $("workflowEditor").close(); toast("协同任务已保存"); await refresh(true);
-    } catch (err) { $("wfError").textContent = err.message; }
+      await api(editingPlan ? "/api/workflows/" + editingPlan + "/edit" : "/api/workflows", data);
+      $("planEditor").close(); toast("计划已保存"); await refresh();
+    } catch (err) { $("planError").textContent = err.message; }
+  });
+  $("scriptForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const data = {name: $("scriptName").value, target: $("scriptTarget").value,
+      shell: $("scriptShell").value, body: $("scriptBody").value};
+    try {
+      await api(editingScript ? "/api/scripts/" + editingScript + "/edit" : "/api/scripts", data);
+      $("scriptEditor").close(); toast("脚本已保存"); await refresh();
+    } catch (err) { $("scriptError").textContent = err.message; }
   });
 }
