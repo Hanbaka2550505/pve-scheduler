@@ -13,8 +13,8 @@ ITERATIONS = 600_000
 
 
 def save_password(password):
-    if not 10 <= len(password) <= 1024:
-        raise ValueError("密码长度须为 10 到 1024 个字符")
+    if not 6 <= len(password) <= 1024:
+        raise ValueError("密码长度须为 6 到 1024 个字符")
     salt = secrets.token_bytes(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, ITERATIONS)
     record = {"iterations": ITERATIONS, "salt": salt.hex(), "hash": digest.hex()}

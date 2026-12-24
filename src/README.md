@@ -4,7 +4,7 @@
 
 ## 安装
 
-在 PVE Shell 中以 root 执行 `sh install.sh`。首次安装或从令牌版本升级时，输入并确认至少 10 个字符的登录密码。输入不会显示。再次安装保留密码；设置 `PVE_SCHEDULER_RESET_PASSWORD=1` 可重新设置。
+在 PVE Shell 中以 root 执行 `sh install.sh`。首次安装或从令牌版本升级时，输入并确认至少 6 个字符的登录密码。输入不会显示。再次安装保留密码；设置 `PVE_SCHEDULER_RESET_PASSWORD=1` 可重新设置。
 
 默认自动选择本机 IPv4。需要指定时执行：
 

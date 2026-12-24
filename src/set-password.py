@@ -14,7 +14,7 @@ def main():
         with open("/dev/tty", "w", encoding="utf-8") as tty:
             with warnings.catch_warnings():
                 warnings.simplefilter("error", getpass.GetPassWarning)
-                password = getpass.getpass("设置登录密码（至少 10 个字符）：", stream=tty)
+                password = getpass.getpass("设置登录密码（至少 6 个字符）：", stream=tty)
                 confirm = getpass.getpass("再次输入密码：", stream=tty)
         if password != confirm:
             raise ValueError("两次输入的密码不一致")

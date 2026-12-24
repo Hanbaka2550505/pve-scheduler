@@ -16,7 +16,7 @@ curl -fsSL https://raw.githubusercontent.com/Hanbaka2550505/pve-scheduler/main/d
 curl -fsSL https://raw.githubusercontent.com/Hanbaka2550505/pve-scheduler/main/deploy-pve-scheduler.sh | PVE_SCHEDULER_BIND=你的PVE内网IPv4 sh
 ```
 
-首次安装或从令牌版本升级时，脚本会在 PVE Shell 中提示输入并确认登录密码（至少 10 个字符）。输入时不显示字符。打开输出的 `https://地址:8765/`，使用密码登录。
+首次安装或从令牌版本升级时，脚本会在 PVE Shell 中提示输入并确认登录密码（至少 6 个字符）。输入时不显示字符。打开输出的 `https://地址:8765/`，使用密码登录。
 
 再次升级会保留密码。需要修改密码时，在 PVE Shell 执行：
 
