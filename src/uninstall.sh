@@ -8,7 +8,7 @@ if [ -f /etc/systemd/system/pve-scheduler.service ]; then
   systemctl disable --now pve-scheduler.service
   rm -f /etc/systemd/system/pve-scheduler.service
 fi
-rm -f /opt/pve-scheduler/app.py /opt/pve-scheduler/configure.py /opt/pve-scheduler/ui/index.html /opt/pve-scheduler/ui/app.js /opt/pve-scheduler/ui/style.css
+rm -f /opt/pve-scheduler/app.py /opt/pve-scheduler/configure.py /opt/pve-scheduler/auth.py /opt/pve-scheduler/set-password.py /opt/pve-scheduler/ui/index.html /opt/pve-scheduler/ui/app.js /opt/pve-scheduler/ui/style.css
 rmdir /opt/pve-scheduler/ui /opt/pve-scheduler 2>/dev/null || true
 systemctl daemon-reload
-echo "卸载完成。计划、记录和令牌保留在 /var/lib/pve-scheduler。"
+echo "卸载完成。计划、记录、密码和证书保留在 /var/lib/pve-scheduler。"

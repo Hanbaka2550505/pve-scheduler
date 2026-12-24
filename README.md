@@ -16,11 +16,22 @@ curl -fsSL https://raw.githubusercontent.com/Hanbaka2550505/pve-scheduler/main/d
 curl -fsSL https://raw.githubusercontent.com/Hanbaka2550505/pve-scheduler/main/deploy-pve-scheduler.sh | PVE_SCHEDULER_BIND=你的PVE内网IPv4 sh
 ```
 
-打开输出的 `https://地址:8765/`。登录令牌：
+首次安装或从令牌版本升级时，脚本会在 PVE Shell 中提示输入并确认登录密码（至少 10 个字符）。输入时不显示字符。打开输出的 `https://地址:8765/`，使用密码登录。
+
+再次升级会保留密码。需要修改密码时，在 PVE Shell 执行：
 
 ```sh
-cat /var/lib/pve-scheduler/admin-token
+python3 /opt/pve-scheduler/set-password.py
+systemctl restart pve-scheduler
 ```
+
+也可在一键安装时强制重新设置：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Hanbaka2550505/pve-scheduler/main/deploy-pve-scheduler.sh | PVE_SCHEDULER_RESET_PASSWORD=1 sh
+```
+
+安装需在有终端的 PVE Shell 中执行。密码以加盐哈希保存。
 
 自签证书需由客户端信任。先在 PVE 查看证书指纹：
 
@@ -37,7 +48,7 @@ PVE_SCHEDULER_BIND=新的PVE内网IPv4 python3 /opt/pve-scheduler/configure.py
 systemctl restart pve-scheduler
 ```
 
-地址必须已配置在 PVE 上。地址变更会生成新证书，客户端需重新核对并信任。重装保留计划、令牌和仍有效的监听地址。
+地址必须已配置在 PVE 上。地址变更会生成新证书，客户端需重新核对并信任。重装保留计划、密码和仍有效的监听地址。
 
 ## 一键卸载
 
@@ -45,7 +56,7 @@ systemctl restart pve-scheduler
 curl -fsSL https://raw.githubusercontent.com/Hanbaka2550505/pve-scheduler/main/uninstall-pve-scheduler.sh | sh
 ```
 
-卸载保留 `/var/lib/pve-scheduler` 中的计划、记录、令牌和证书，以及监听地址配置。
+卸载保留 `/var/lib/pve-scheduler` 中的计划、记录、密码和证书，以及监听地址配置。
 
 ## 文件
 

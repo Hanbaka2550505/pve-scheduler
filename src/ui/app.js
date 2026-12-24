@@ -179,8 +179,8 @@ weekdays.forEach((day, i) => {
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   try {
-    await api("/api/login", {token: $("token").value});
-    $("token").value = ""; $("loginError").textContent = "";
+    await api("/api/login", {password: $("password").value});
+    $("password").value = ""; $("loginError").textContent = "";
     await refresh();
   } catch (err) { $("loginError").textContent = err.message; }
 });

@@ -16,6 +16,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
+from auth import PASSWORD_FILE, verify_password
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("PVE_SCHEDULER_DATA", "/var/lib/pve-scheduler"))
@@ -25,6 +26,9 @@ BIND = os.environ.get("PVE_SCHEDULER_BIND", "127.0.0.1")
 NODE = os.uname().nodename.split(".")[0]
 SESSIONS = {}
 SESSION_LOCK = threading.Lock()
+LOGIN_LOCK = threading.Lock()
+LOGIN_FAILURES = {}
+PASSWORD_WORKERS = threading.BoundedSemaphore(4)
 GUEST_LOCK = threading.Lock()
 GUEST_CACHE = (0, [])
 STOP = threading.Event()
@@ -305,11 +309,33 @@ class Handler(BaseHTTPRequestHandler):
         try:
             data = self.body()
             if path == "/api/login":
-                supplied = data.get("token", "")
-                expected = (DATA / "admin-token").read_text().strip()
-                if not isinstance(supplied, str) or not hmac.compare_digest(supplied.encode(), expected.encode()):
-                    time.sleep(1)
-                    return self.send(401, {"error": "访问令牌错误"})
+                address = self.client_address[0]
+                now = time.monotonic()
+                with LOGIN_LOCK:
+                    failures, until = LOGIN_FAILURES.get(address, (0, 0))
+                    if until <= now:
+                        LOGIN_FAILURES.pop(address, None)
+                        failures = 0
+                    if failures >= 5:
+                        return self.send(429, {"error": "登录失败次数过多，请一分钟后重试"})
+                if not PASSWORD_WORKERS.acquire(blocking=False):
+                    return self.send(429, {"error": "登录请求过多，请稍后重试"})
+                try:
+                    valid = verify_password(data.get("password", ""))
+                finally:
+                    PASSWORD_WORKERS.release()
+                with LOGIN_LOCK:
+                    if not valid:
+                        count, deadline = LOGIN_FAILURES.get(address, (0, 0))
+                        if deadline <= now:
+                            count, deadline = 0, now + 60
+                        if len(LOGIN_FAILURES) >= 4096 and address not in LOGIN_FAILURES:
+                            LOGIN_FAILURES.pop(next(iter(LOGIN_FAILURES)))
+                        LOGIN_FAILURES[address] = (count + 1, deadline)
+                    else:
+                        LOGIN_FAILURES.pop(address, None)
+                if not valid:
+                    return self.send(401, {"error": "密码错误"})
                 key, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
                 with SESSION_LOCK:
                     now = time.monotonic()
@@ -371,8 +397,8 @@ class TLSServer(ThreadingHTTPServer):
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     init_db()
-    if not (DATA / "admin-token").is_file():
-        raise SystemExit("Missing admin-token; run install.sh first")
+    if not PASSWORD_FILE.is_file():
+        raise SystemExit("Missing administrator password; run install.sh first")
     for target in (scheduler, worker, worker):
         threading.Thread(target=target, daemon=True).start()
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
