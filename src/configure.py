@@ -82,7 +82,15 @@ def main():
             os.replace(t / "key", key)
             os.replace(t / "cert", cert)
         marker.write_text(bind + "\n")
-    ENV.write_text("PVE_SCHEDULER_BIND=" + bind + "\n")
+    old_env = {}
+    if ENV.exists():
+        for line in ENV.read_text().splitlines():
+            if "=" in line:
+                k, v = line.split("=", 1)
+                if k == "PVE_SCHEDULER_SENSOR_ALLOW":
+                    old_env[k] = v
+    ENV.write_text("PVE_SCHEDULER_BIND=" + bind + "\n" +
+                   "PVE_SCHEDULER_SENSOR_ALLOW=" + old_env.get("PVE_SCHEDULER_SENSOR_ALLOW", "") + "\n")
     ENV.chmod(0o600)
     print("监听地址：https://" + bind + ":8765/")
 

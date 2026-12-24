@@ -24,6 +24,7 @@ DATA = Path(os.environ.get("PVE_SCHEDULER_DATA", "/var/lib/pve-scheduler"))
 DB = DATA / "scheduler.db"
 PORT = 8765
 BIND = os.environ.get("PVE_SCHEDULER_BIND", "127.0.0.1")
+SENSOR_ALLOW = {item.strip() for item in os.environ.get("PVE_SCHEDULER_SENSOR_ALLOW", "").split(",") if item.strip()}
 NODE = os.uname().nodename.split(".")[0]
 SESSIONS = {}
 SESSION_LOCK = threading.Lock()
@@ -281,6 +282,39 @@ class Handler(BaseHTTPRequestHandler):
         if path in assets:
             file, mime = assets[path]
             return self.send(200, (ROOT / "ui" / file).read_bytes(), mime)
+        if path == "/api/host/temperature":
+            if not SENSOR_ALLOW or self.client_address[0] not in SENSOR_ALLOW:
+                return self.send(403, {"error": "来源地址不在温度只读白名单"})
+            supplied = self.headers.get("Authorization", "")
+            try:
+                expected = (DATA / "sensor-token").read_text().strip()
+            except OSError:
+                return self.send(503, {"error": "温度接口未配置"})
+            if not hmac.compare_digest(supplied.encode(), ("Bearer " + expected).encode()):
+                return self.send(401, {"error": "温度接口令牌错误"})
+            try:
+                result = command(["sensors", "-j"], timeout=5)
+                if result.returncode:
+                    raise RuntimeError(result.stderr.strip() or "sensors 命令失败")
+                devices = json.loads(result.stdout)
+                cpu = next((value for key, value in devices.items()
+                            if key.startswith("coretemp-isa-") and isinstance(value, dict)), None)
+                if cpu is None:
+                    raise RuntimeError("未找到 CPU coretemp 传感器")
+                package = next((value for key, value in cpu.items()
+                                if key.startswith("Package id ") and isinstance(value, dict)), None)
+                core_temps = [float(value) for key, sensor in cpu.items()
+                              if key.startswith("Core ") and isinstance(sensor, dict)
+                              for label, value in sensor.items() if label.endswith("_input")
+                              and isinstance(value, (int, float))]
+                package_c = next((float(value) for key, value in package.items()
+                                  if key.endswith("_input") and isinstance(value, (int, float))), None) if package else None
+                if package_c is None and not core_temps:
+                    raise RuntimeError("CPU 温度传感器没有有效读数")
+                return self.send(200, {"package_c": package_c, "cores_c": core_temps,
+                                       "source": "PVE coretemp", "time": stamp()})
+            except (OSError, ValueError, TypeError, RuntimeError, json.JSONDecodeError) as exc:
+                return self.send(503, {"error": str(exc)})
         key, csrf = self.session()
         if not key:
             return self.send(401, {"error": "请登录"})

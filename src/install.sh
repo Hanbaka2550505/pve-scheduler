@@ -13,6 +13,9 @@ dest=/opt/pve-scheduler
 data=/var/lib/pve-scheduler
 install -d -m 0755 "$dest" "$dest/ui"
 install -d -m 0700 "$data"
+if [ ! -s "$data/sensor-token" ]; then
+  (umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(32))' > "$data/sensor-token")
+fi
 if [ ! -f "$data/admin-password.json" ] || [ "${PVE_SCHEDULER_RESET_PASSWORD:-0}" = 1 ]; then
   python3 "$src/set-password.py"
 fi

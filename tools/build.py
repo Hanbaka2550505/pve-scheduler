@@ -20,6 +20,11 @@ def main():
             info.compress_type = ZIP_DEFLATED
             info.external_attr = (0o100755 if name.endswith(".sh") else 0o100644) << 16
             out.writestr(info, (SRC / name).read_bytes().replace(b"\r\n", b"\n"))
+        example = ROOT / "examples" / "read-host-cpu-temperature.sh"
+        info = ZipInfo("pve-scheduler/examples/read-host-cpu-temperature.sh", (2020, 1, 1, 0, 0, 0))
+        info.compress_type = ZIP_DEFLATED
+        info.external_attr = 0o100755 << 16
+        out.writestr(info, example.read_bytes().replace(b"\r\n", b"\n"))
     payload = archive.read_bytes()
     template = (ROOT / "tools" / "deploy-template.sh").read_text(encoding="utf-8")
     encoded = base64.encodebytes(payload).decode("ascii").rstrip("\n")

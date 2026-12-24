@@ -72,6 +72,19 @@ curl -fsSL https://raw.githubusercontent.com/Hanbaka2550505/pve-scheduler/main/u
 
 在「自定义脚本」中编写并保存脚本，再到计划的脚本步骤中选择脚本库；也可以直接在步骤中编写。脚本库修改后，下一次入队使用新内容；已入队任务使用当时的副本。被计划引用的脚本须先移除引用才能删除。
 
+### 从飞牛读取 PVE CPU 温度
+
+升级后，在 PVE Shell 将飞牛地址加入允许列表并重启服务：
+
+```sh
+printf '%s\n' 'PVE_SCHEDULER_SENSOR_ALLOW=127.0.0.1,192.168.55.5,192.168.55.55' >> /etc/pve-scheduler.env
+systemctl restart pve-scheduler
+```
+
+安装或升级时会生成 `/var/lib/pve-scheduler/sensor-token`。飞牛侧脚本见 `examples/read-host-cpu-temperature.sh`；先通过可信 SSH 连接将此令牌复制为飞牛上的 `/etc/pve-host-temperature.token`（权限设为 0600），将 `/var/lib/pve-scheduler/tls.crt` 复制为 `/etc/ssl/certs/pve-scheduler.crt`，再运行该脚本。接口同时检查来源 IP 和只读令牌。修改白名单后重启服务。
+
+此接口提供脚本读取温度。飞牛内置系统设置页是否能显示外部传感器，取决于飞牛对自定义温度源的支持。
+
 宿主机脚本使用 root 的 `/bin/sh`。LXC 脚本使用容器内的 `/bin/sh`。QEMU 脚本支持 Linux `/bin/sh` 和 Windows PowerShell，需要在 PVE 启用并在客机内安装、启动 QEMU Guest Agent。请勿在脚本中保存密码等秘密。
 
 例如：选择虚拟机，添加「正常关闭客机」和「重启宿主机」两个步骤。失败时停止后续步骤。宿主机电源操作须放在最后；选择客机时还须先关闭该客机。电源操作会影响其他客机，由 PVE 处理其关机。
