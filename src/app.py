@@ -294,6 +294,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, monitor.snapshot())
             if path == "/api/monitor/guests":
                 return self.send(200, monitor.guests())
+            if path == "/api/monitor/storage":
+                return self.send(200, monitor.storage())
+            if path == "/api/monitor/tasks":
+                return self.send(200, monitor.tasks())
+            if path == "/api/monitor/network":
+                return self.send(200, monitor.network())
             if path == "/api/state":
                 with connect() as con:
                     workflow_state = engine.state(con)

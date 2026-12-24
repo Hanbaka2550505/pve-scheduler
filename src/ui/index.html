@@ -65,7 +65,7 @@
         <section class="monitor-card host-strip" aria-label="宿主机">
           <div class="host-identity">
             <div class="host-symbol"><svg class="ico" aria-hidden="true"><use href="#i-node"/></svg></div>
-            <div class="host-copy"><h2 id="monNode">Proxmox VE</h2><p id="monModel">正在读取宿主机型号…</p></div>
+            <div class="host-copy"><h2 id="monNode">Proxmox VE</h2><p id="monModel">正在读取宿主机信息…</p></div>
           </div>
           <div class="host-details">
             <span class="pill pill-neutral" id="monStatus" role="status"><i></i><span>连接中</span></span>
@@ -75,56 +75,66 @@
           </div>
         </section>
         <p id="monNotice" class="monitor-notice" role="status" hidden></p>
-        <section class="monitor-card topology" aria-labelledby="topologyTitle">
-          <div class="monitor-card-head"><h2 id="topologyTitle">客机拓扑</h2><span id="monGuestSummary" class="metric-meta">正在读取客机…</span></div>
-          <div class="topology-flow">
-            <div class="topology-node">
-              <span class="metric-icon blue"><svg class="ico" aria-hidden="true"><use href="#i-node"/></svg></span>
-              <div><strong id="topologyNode">Proxmox VE</strong><small>宿主机</small></div>
-            </div>
-            <div class="topology-connector" aria-hidden="true"><svg viewBox="0 0 66 96" preserveAspectRatio="none"><path d="M0 48h18c18 0 12-25 32-25h16M18 48c18 0 12 25 32 25h16"/><circle cx="4" cy="48" r="2.5"/><circle cx="62" cy="23" r="2.5"/><circle cx="62" cy="73" r="2.5"/></svg></div>
-            <div class="topology-branches">
-              <button class="topology-guest" type="button" data-jump-kind="qemu"><span class="metric-icon violet"><svg class="ico" aria-hidden="true"><use href="#i-display"/></svg></span><strong>虚拟机</strong><small id="monVMNames"></small><span class="branch-count" id="monVMCount">—</span><svg class="ico branch-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-              <button class="topology-guest" type="button" data-jump-kind="lxc"><span class="metric-icon teal"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg></span><strong>LXC 容器</strong><small id="monCTNames"></small><span class="branch-count" id="monCTCount">—</span><svg class="ico branch-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-            </div>
+        <nav class="monitor-tabs" aria-label="监控视图">
+          <button type="button" data-monitor-tab="overview" aria-current="page">概览</button>
+          <button type="button" data-monitor-tab="host">宿主机</button>
+          <button type="button" data-monitor-tab="guests">虚拟机与容器</button>
+          <button type="button" data-monitor-tab="storage">存储</button>
+          <button type="button" data-monitor-tab="network">网络</button>
+          <button type="button" data-monitor-tab="tasks">PVE 任务</button>
+        </nav>
+        <div class="monitor-panel" data-monitor-panel="overview">
+          <div class="overview-metrics">
+            <section class="monitor-card overview-metric"><span>CPU 使用率</span><strong id="ovCpu">—</strong><small id="ovCpuMeta">等待采样</small><div class="mini-meter"><i id="ovCpuBar"></i></div></section>
+            <section class="monitor-card overview-metric"><span>内存使用率</span><strong id="ovMem">—</strong><small id="ovMemMeta">等待采样</small><div class="mini-meter amber-meter"><i id="ovMemBar"></i></div></section>
+            <section class="monitor-card overview-metric"><span>系统盘 /</span><strong id="ovDisk">—</strong><small id="ovDiskMeta">等待采样</small><div class="mini-meter violet-meter"><i id="ovDiskBar"></i></div></section>
+            <section class="monitor-card overview-metric"><span>运行中的客机</span><strong id="ovGuests">—</strong><small id="ovGuestMeta">正在读取 PVE 客机</small><button class="monitor-link" type="button" data-monitor-jump="guests">查看客机</button></section>
           </div>
-        </section>
-        <div class="monitor-split">
-          <section class="monitor-card network-card" aria-labelledby="networkTitle">
-            <div class="monitor-card-head"><h2 id="networkTitle">实时流量</h2><div class="chart-controls">
-              <select id="monInterface" class="monitor-select" aria-label="网络接口"><option value="">自动选择网卡</option></select>
-              <select id="monWindow" class="monitor-select" aria-label="图表时间范围"><option value="120">2 分钟</option><option value="300">5 分钟</option><option value="900">15 分钟</option></select>
-            </div></div>
-            <div class="network-values">
-              <div><span class="metric-meta"><i class="series-dot receive"></i>接收</span><strong id="monRx">—</strong></div>
-              <div><span class="metric-meta"><i class="series-dot send"></i>发送</span><strong id="monTx">—</strong></div>
-              <div class="network-total"><span class="metric-meta">接口累计</span><span id="monNetTotal">—</span></div>
-            </div>
-            <div class="plot-frame" id="monNetPlot" aria-label="接收与发送流量曲线"></div>
-          </section>
-          <section class="monitor-card resources-card" aria-labelledby="resourceTitle">
-            <div class="monitor-card-head"><h2 id="resourceTitle">系统资源</h2><span class="metric-meta">宿主机</span></div>
-            <div class="resource-rings" id="monRings"></div>
-            <div class="memory-cardlet"><div><strong>内存</strong><span class="metric-meta" id="monMemText">—</span></div>
-              <svg class="mem-track" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="meter-bg" width="100" height="8"/><rect id="monMemBar" class="meter-fill" width="0" height="8"/></svg>
-              <div class="metric-meta memory-legend"><span><i class="series-dot memory"></i>已用</span><span><i class="series-dot available"></i>可用</span></div>
-            </div>
-            <div class="resource-load"><span class="metric-meta" title="1、5、15 分钟">平均负载</span><strong id="monLoad">—</strong></div>
+          <div class="overview-grid">
+            <section class="monitor-card trend-card">
+              <div class="monitor-card-head"><div><h2>资源趋势</h2><p class="metric-meta">宿主机最近的 CPU、内存与 I/O 等待</p></div>
+                <select id="monWindow" class="monitor-select" aria-label="图表时间范围"><option value="120">2 分钟</option><option value="300">5 分钟</option><option value="900">15 分钟</option></select>
+              </div>
+              <div class="chart-legend"><span><i class="series-dot receive"></i>CPU</span><span><i class="series-dot send"></i>内存</span><span><i class="series-dot thermal"></i>I/O 等待</span></div>
+              <div class="plot-frame" id="monResourcePlot" aria-label="CPU、内存和 I/O 等待趋势"></div>
+            </section>
+            <section class="monitor-card attention-card">
+              <div class="monitor-card-head"><div><h2>节点状态</h2><p class="metric-meta">根据当前采样提示</p></div><span class="metric-icon blue"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg></span></div>
+              <ul id="ovAttention" class="attention-list"></ul>
+              <div class="attention-load"><span>平均负载 <small>1 / 5 / 15 分钟</small></span><strong id="ovLoad">—</strong></div>
+              <div class="attention-load attention-io"><span>物理磁盘读 / 写</span><strong id="ovDiskIO">—</strong></div>
+            </section>
+          </div>
+          <div class="overview-grid overview-bottom">
+            <section class="monitor-card compact-list"><div class="monitor-card-head"><div><h2>客机运行情况</h2><p id="ovGuestSummary" class="metric-meta">正在读取</p></div><button class="monitor-link" type="button" data-monitor-jump="guests">查看全部</button></div><div id="ovGuestList"></div></section>
+            <section class="monitor-card compact-list"><div class="monitor-card-head"><div><h2>最近 PVE 任务</h2><p class="metric-meta">PVE 节点任务记录</p></div><button class="monitor-link" type="button" data-monitor-jump="tasks">查看全部</button></div><div id="ovTaskList"></div></section>
+          </div>
+        </div>
+        <div class="monitor-panel" data-monitor-panel="host" hidden>
+          <div class="detail-grid">
+            <section class="monitor-card detail-card"><div class="monitor-card-head"><h2>处理器</h2><span id="hostCpuThreads" class="metric-meta">—</span></div><div class="detail-big" id="hostCpu">—</div><p id="hostCpuModel" class="metric-meta">—</p><div id="hostCpuDetails" class="detail-lines"></div><h3>逻辑核心</h3><div id="hostCores" class="core-grid"></div></section>
+            <section class="monitor-card detail-card"><div class="monitor-card-head"><h2>内存与交换区</h2></div><div class="detail-big" id="hostMem">—</div><p id="hostMemMeta" class="metric-meta">—</p><div id="hostMemDetails" class="detail-lines"></div><p class="detail-note">内存已用按总量减可用量计算，缓存可在需要时回收。</p></section>
+          </div>
+          <section class="monitor-card"><div class="monitor-card-head"><div><h2>CPU 温度</h2><p class="metric-meta">来自宿主机 CPU 温度传感器</p></div><strong class="detail-big" id="hostTemp">—</strong></div><ul id="hostSensors" class="sensor-list"></ul><div id="monTempPlot" class="plot-frame thermal-plot" aria-label="CPU 温度趋势"></div><p id="hostKernel" class="detail-note"></p></section>
+        </div>
+        <div class="monitor-panel" data-monitor-panel="guests" hidden>
+          <section class="monitor-card table-card">
+            <div class="monitor-card-head table-heading"><div><h2>虚拟机与容器</h2><p id="guestSummary" class="metric-meta">正在读取客机…</p></div><div class="guest-controls"><input id="monGuestSearch" class="monitor-search" type="search" placeholder="搜索名称或编号" aria-label="搜索客机"><select id="monGuestFilter" class="monitor-select" aria-label="筛选客机"><option value="all">全部客机</option><option value="running">运行中</option><option value="stopped">已停止</option><option value="qemu">虚拟机</option><option value="lxc">LXC 容器</option></select></div></div>
+            <div class="table-wrap"><table><thead><tr><th>客机</th><th>状态</th><th>CPU / 核数</th><th>内存</th><th>根盘容量</th><th>磁盘读 / 写</th><th>网络收 / 发</th><th>运行时间</th></tr></thead><tbody id="monGuestRows"></tbody></table></div>
+            <p class="table-note">数据来自 PVE；内存值不一定等同于客机系统实际使用量。虚拟机根盘容量并非所有磁盘容量之和，也不是客机文件系统已用空间。速率按相邻采样计算。</p>
           </section>
         </div>
-        <section class="monitor-card thermal-card" aria-labelledby="thermalTitle">
-          <div class="monitor-card-head"><div class="thermal-heading"><span class="metric-icon amber"><svg class="ico" aria-hidden="true"><use href="#i-heat"/></svg></span><h2 id="thermalTitle">CPU 温度趋势</h2></div><span class="metric-meta" id="monTempSource"></span></div>
-          <div class="thermal-body">
-            <div class="thermal-readings"><strong id="monThermalValue">—</strong><p id="monThermalLabel" class="metric-meta">正在读取温度…</p><ul id="monCores" class="sensor-list" aria-label="其他 CPU 温度传感器"></ul></div>
-            <div id="monTempPlot" class="plot-frame thermal-plot" aria-label="CPU 温度时间曲线"></div>
-          </div>
-        </section>
-        <section class="monitor-card guest-card" id="monGuestSection" tabindex="-1" aria-labelledby="guestTitle">
-          <div class="monitor-card-head"><h2 id="guestTitle">客机列表</h2><div id="monGuestFilter" class="segmented" role="group" aria-label="筛选客机">
-            <button type="button" data-guest-kind="all" aria-pressed="true">全部</button><button type="button" data-guest-kind="running" aria-pressed="false">运行中</button><button type="button" data-guest-kind="qemu" aria-pressed="false">虚拟机</button><button type="button" data-guest-kind="lxc" aria-pressed="false">容器</button>
-          </div></div>
-          <div class="table-wrap"><table><thead><tr><th scope="col">客机</th><th scope="col">编号</th><th scope="col">状态</th><th scope="col">CPU</th><th scope="col">内存</th><th scope="col">运行时间</th></tr></thead><tbody id="monGuestRows"></tbody></table></div>
-        </section>
+        <div class="monitor-panel" data-monitor-panel="storage" hidden>
+          <section class="monitor-card table-card"><div class="monitor-card-head table-heading"><div><h2>PVE 存储</h2><p class="metric-meta">本节点可见的存储池</p></div><span id="storageTime" class="metric-meta"></span></div><div class="table-wrap"><table><thead><tr><th>存储</th><th>状态</th><th>类型 / 内容</th><th>已用 / 总量</th><th>可用</th><th>使用率</th></tr></thead><tbody id="storageRows"></tbody></table></div><p class="table-note">不同存储池可能共享同一块磁盘，容量不可简单相加。系统盘 / 用量见概览。</p></section>
+          <section class="monitor-card table-card"><div class="monitor-card-head table-heading"><div><h2>物理磁盘 I/O</h2><p class="metric-meta">读取系统计数器，不主动查询 SMART</p></div></div><div class="table-wrap"><table><thead><tr><th>设备</th><th>容量 / 类型</th><th>读取 / 写入</th><th>读 / 写 IOPS</th><th>忙碌时间</th><th>累计读取 / 写入</th></tr></thead><tbody id="diskRows"></tbody></table></div><p class="table-note">仅显示系统识别的物理整盘；虚拟磁盘、设备映射与分区不列入此表。</p></section>
+        </div>
+        <div class="monitor-panel" data-monitor-panel="network" hidden>
+          <section class="monitor-card network-card"><div class="monitor-card-head"><div><h2>接口实时流量</h2><p class="metric-meta">按接口查看，避免重复计算桥接流量</p></div><div class="chart-controls"><select id="monInterface" class="monitor-select" aria-label="网络接口"><option value="">自动选择网卡</option></select><select id="monNetWindow" class="monitor-select" aria-label="图表时间范围"><option value="120">2 分钟</option><option value="300">5 分钟</option><option value="900">15 分钟</option></select></div></div><div class="network-values"><div><span class="metric-meta"><i class="series-dot receive"></i>接收</span><strong id="monRx">—</strong></div><div><span class="metric-meta"><i class="series-dot send"></i>发送</span><strong id="monTx">—</strong></div><div class="network-total"><span class="metric-meta">接口累计</span><span id="monNetTotal">—</span></div></div><div class="plot-frame" id="monNetPlot" aria-label="接口接收与发送流量趋势"></div><p class="detail-note">默认网关接口通常是网桥，网桥与其物理端口的流量不可相加。临时虚拟接口不保留历史曲线。</p></section>
+          <section class="monitor-card table-card"><div class="monitor-card-head table-heading"><div><h2>网络接口</h2><p class="metric-meta">地址、桥接关系与收发计数</p></div><label class="inline-check"><input type="checkbox" id="showVirtualInterfaces">显示临时虚拟接口</label></div><div class="table-wrap"><table><thead><tr><th>接口</th><th>状态 / 速率</th><th>地址 / 上级网桥</th><th>实时接收 / 发送</th><th>错误 / 丢包</th><th>MTU / MAC</th></tr></thead><tbody id="networkRows"></tbody></table></div><p class="table-note">错误和丢包均按「接收 / 发送」顺序显示，计数自接口创建或上次重置以来累计。</p></section>
+        </div>
+        <div class="monitor-panel" data-monitor-panel="tasks" hidden>
+          <section class="monitor-card table-card"><div class="monitor-card-head table-heading"><div><h2>最近 PVE 任务</h2><p class="metric-meta">本节点最近 50 条 PVE 原生任务；计划中心执行记录请查看左侧「执行记录」。</p></div><span id="taskTime" class="metric-meta"></span></div><div class="table-wrap"><table><thead><tr><th>开始时间</th><th>操作</th><th>对象</th><th>用户</th><th>状态</th><th>耗时</th></tr></thead><tbody id="taskRows"></tbody></table></div></section>
+        </div>
         <p class="monitor-foot" id="monUpdated"></p>
       </div>
       <div id="schedulerView" hidden>

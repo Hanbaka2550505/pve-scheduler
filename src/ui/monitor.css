@@ -272,3 +272,90 @@ input, select, .editor-form textarea, .wf-fields textarea {color: var(--ink); ba
   .guest-card {padding: 0}
   .guest-card .monitor-card-head {padding: 11px 8px}
 }
+
+/* Node monitoring views */
+.monitor-tabs {display: flex; align-items: center; gap: 3px; overflow-x: auto; padding: 4px; border: 1px solid var(--edge); border-radius: 12px; background: var(--paper); box-shadow: var(--lift); scrollbar-width: thin}
+.monitor-tabs button {flex: 0 0 auto; padding: 8px 13px; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 650; white-space: nowrap}
+.monitor-tabs button:hover {background: var(--surface); color: var(--ink)}
+.monitor-tabs button[aria-current="page"] {background: var(--blue-bg); color: var(--blue)}
+.monitor-panel {display: grid; gap: 14px; min-width: 0}
+.overview-metrics {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px}
+.overview-metric {display: flex; flex-direction: column; align-items: flex-start; min-height: 144px}
+.overview-metric > span {font-size: 13px; font-weight: 650; color: var(--muted)}
+.overview-metric > strong {font-size: clamp(23px, 2.6vw, 32px); letter-spacing: -.045em; line-height: 1.15; margin: 9px 0 4px}
+.overview-metric > small {font-size: 11px; color: var(--quiet); overflow-wrap: anywhere}
+.mini-meter {height: 5px; width: 100%; margin-top: auto; border-radius: 5px; background: var(--sunken); overflow: hidden}
+.mini-meter i {display: block; height: 100%; border-radius: inherit; background: var(--blue)}
+.amber-meter i {background: var(--amber)}
+.violet-meter i {background: var(--purple)}
+.monitor-link {padding: 0; background: transparent; color: var(--blue); font-size: 12px; font-weight: 700; white-space: nowrap}
+.monitor-link:hover {text-decoration: underline}
+.overview-metric .monitor-link {margin-top: auto}
+.overview-grid {display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(270px, 1fr); gap: 14px}
+.overview-bottom {grid-template-columns: repeat(2, minmax(0, 1fr))}
+.trend-card .metric-meta, .attention-card .metric-meta, .compact-list .metric-meta, .table-heading .metric-meta {margin-top: 3px}
+.chart-legend {display: flex; flex-wrap: wrap; gap: 15px; margin-top: 14px; font-size: 11px; color: var(--muted)}
+.chart-legend span {display: flex; align-items: center; gap: 6px}
+.attention-card {display: flex; flex-direction: column}
+.attention-list {list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 10px}
+.attention-list li {display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--ink)}
+.attention-list li i {width: 7px; height: 7px; margin-top: 6px; flex: 0 0 7px; border-radius: 50%}
+.attention-good i {background: var(--green)}
+.attention-warn i {background: var(--amber)}
+.attention-list .attention-help {color: var(--quiet); font-size: 11px; line-height: 1.5}
+.attention-load {display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--edge); color: var(--muted); font-size: 12px}
+.attention-load small {font-size: 10px; color: var(--quiet)}
+.attention-load strong {color: var(--ink); font-size: 12px}
+.attention-io {margin-top: 9px; padding-top: 9px}
+.compact-list .monitor-card-head {margin-bottom: 9px}
+.compact-row {display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--edge)}
+.compact-row:last-child {border-bottom: 0; padding-bottom: 0}
+.compact-row > div {min-width: 0}
+.compact-row strong, .compact-row small {display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap}
+.compact-row strong {font-size: 12px}
+.compact-row small {color: var(--quiet); font-size: 11px; margin-top: 2px}
+.compact-empty {color: var(--muted); padding: 20px 0 8px; font-size: 12px}
+.detail-grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px}
+.detail-card h3 {font-size: 13px; margin: 20px 0 10px}
+.detail-big {display: block; margin-top: 12px; font-size: 30px; font-weight: 750; line-height: 1.2; letter-spacing: -.04em}
+.detail-lines {display: grid; gap: 0; margin-top: 15px}
+.detail-lines > div {display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--edge); font-size: 12px}
+.detail-lines span {color: var(--muted)}
+.detail-note {margin: 12px 0 0; color: var(--quiet); font-size: 11px; line-height: 1.6}
+.core-grid {display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 12px 18px}
+.core-item > div:first-child {display: flex; justify-content: space-between; gap: 5px; font-size: 11px; margin-bottom: 5px}
+.core-item > div:first-child span {color: var(--muted)}
+.core-item .mini-meter {height: 4px}
+.table-card {padding: 0; overflow: hidden}
+.table-card .table-heading {padding: 17px 20px}
+.table-heading {flex-wrap: wrap}
+.table-card table {font-size: 12px}
+.table-card th, .table-card td {padding: 11px 15px}
+.table-card td small {font-size: 11px; margin-top: 2px}
+.table-card td .pill {max-width: 250px; overflow: hidden; text-overflow: ellipsis}
+.table-note {margin: 0; padding: 12px 20px; color: var(--quiet); font-size: 11px; line-height: 1.6; border-top: 1px solid var(--edge)}
+.guest-controls {display: flex; flex-wrap: wrap; gap: 7px}
+.monitor-search {width: 180px; min-height: 32px; font-size: 12px; padding: 5px 9px}
+.inline-check {display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400}
+.inline-check input {width: auto}
+@media (max-width: 1050px) {
+  .overview-metrics {grid-template-columns: repeat(2, minmax(0, 1fr))}
+  .overview-metric {min-height: 127px}
+}
+@media (max-width: 860px) {
+  .overview-grid, .detail-grid {grid-template-columns: minmax(0, 1fr)}
+  .overview-bottom {grid-template-columns: repeat(2, minmax(0, 1fr))}
+}
+@media (max-width: 700px) {
+  .monitor-panel, .overview-grid, .detail-grid, .overview-metrics {gap: 10px}
+  .monitor-tabs {margin-inline: -1px}
+  .monitor-tabs button {padding: 7px 10px; font-size: 12px}
+  .overview-metric {min-height: 120px}
+  .overview-bottom {grid-template-columns: minmax(0, 1fr)}
+  .table-card {padding: 0}
+  .table-card .table-heading {padding: 14px}
+  .table-note {padding: 10px 14px}
+  .table-card th, .table-card td {padding: 10px 12px}
+  .guest-controls {width: 100%}
+  .monitor-search {flex: 1}
+}
