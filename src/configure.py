@@ -48,11 +48,10 @@ def main():
     addresses = local_addresses()
     requested = os.environ.get("PVE_SCHEDULER_BIND")
     if not requested and ENV.exists():
-        line = ENV.read_text().strip()
-        if line.startswith("PVE_SCHEDULER_BIND="):
-            previous = line.split("=", 1)[1]
-            if previous in addresses:
-                requested = previous
+        for line in ENV.read_text().splitlines():
+            key, _, value = line.partition("=")
+            if key == "PVE_SCHEDULER_BIND" and value.strip() in addresses:
+                requested = value.strip()
     bind = detect(addresses) if not requested or requested == "auto" else requested
     try:
         addr = ipaddress.IPv4Address(bind)

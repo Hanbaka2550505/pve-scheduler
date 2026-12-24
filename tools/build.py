@@ -6,9 +6,9 @@ import hashlib
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 FILES = (
-    "app.py", "auth.py", "workflows.py", "set-password.py", "configure.py", "install.sh", "uninstall.sh",
+    "app.py", "auth.py", "workflows.py", "monitor.py", "set-password.py", "configure.py", "install.sh", "uninstall.sh",
     "pve-scheduler.service", "README.md",
-    "ui/index.html", "ui/app.js", "ui/workflows.js", "ui/style.css",
+    "ui/index.html", "ui/app.js", "ui/workflows.js", "ui/style.css", "ui/monitor.js", "ui/monitor.css",
 )
 
 

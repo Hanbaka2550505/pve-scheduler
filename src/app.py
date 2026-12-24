@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 from auth import PASSWORD_FILE, verify_password
+from monitor import Monitor
 from workflows import Engine
 
 ROOT = Path(__file__).resolve().parent
@@ -277,6 +278,8 @@ class Handler(BaseHTTPRequestHandler):
         assets = {"/": ("index.html", "text/html; charset=utf-8"),
                   "/workflows.js": ("workflows.js", "text/javascript; charset=utf-8"),
                   "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+                  "/monitor.js": ("monitor.js", "text/javascript; charset=utf-8"),
+                  "/monitor.css": ("monitor.css", "text/css; charset=utf-8"),
                   "/style.css": ("style.css", "text/css; charset=utf-8")}
         if path in assets:
             file, mime = assets[path]
@@ -285,6 +288,12 @@ class Handler(BaseHTTPRequestHandler):
         if not key:
             return self.send(401, {"error": "请登录"})
         try:
+            if path == "/api/session":
+                return self.send(200, {"node": NODE, "csrf": csrf})
+            if path == "/api/monitor":
+                return self.send(200, monitor.snapshot())
+            if path == "/api/monitor/guests":
+                return self.send(200, monitor.guests())
             if path == "/api/state":
                 with connect() as con:
                     workflow_state = engine.state(con)
@@ -373,6 +382,7 @@ class TLSServer(ThreadingHTTPServer):
 
 engine = Engine(connect, command, check_guest, validate, matches, next_run,
                 NODE, OPERATION_LOCK, STOP)
+monitor = Monitor(NODE, BIND, command, STOP, LOG)
 
 
 def main():
@@ -381,7 +391,7 @@ def main():
     engine.init()
     if not PASSWORD_FILE.is_file():
         raise SystemExit("Missing administrator password; run install.sh first")
-    for target in (scheduler, worker, worker, engine.worker):
+    for target in (scheduler, worker, worker, engine.worker, monitor.run):
         threading.Thread(target=target, daemon=True).start()
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2

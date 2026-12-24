@@ -13,9 +13,6 @@ dest=/opt/pve-scheduler
 data=/var/lib/pve-scheduler
 install -d -m 0755 "$dest" "$dest/ui"
 install -d -m 0700 "$data"
-if [ ! -s "$data/sensor-token" ]; then
-  (umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(32))' > "$data/sensor-token")
-fi
 if [ ! -f "$data/admin-password.json" ] || [ "${PVE_SCHEDULER_RESET_PASSWORD:-0}" = 1 ]; then
   python3 "$src/set-password.py"
 fi
@@ -23,8 +20,9 @@ install -m 0644 "$src/app.py" "$dest/app.py"
 install -m 0644 "$src/configure.py" "$dest/configure.py"
 install -m 0644 "$src/auth.py" "$dest/auth.py"
 install -m 0644 "$src/workflows.py" "$dest/workflows.py"
+install -m 0644 "$src/monitor.py" "$dest/monitor.py"
 install -m 0644 "$src/set-password.py" "$dest/set-password.py"
-for file in index.html app.js workflows.js style.css; do
+for file in index.html app.js workflows.js style.css monitor.js monitor.css; do
   install -m 0644 "$src/ui/$file" "$dest/ui/$file"
 done
 install -m 0644 "$src/pve-scheduler.service" /etc/systemd/system/pve-scheduler.service

@@ -1,0 +1,274 @@
+:root {
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  color-scheme: light;
+  --page: #eff2f8;
+  --rail: #f9faff;
+  --paper: #fff;
+  --surface: #f5f7fb;
+  --sunken: #edf0f6;
+  --ink: #1c2540;
+  --muted: #606b82;
+  --quiet: #68748c;
+  --edge: #e0e5ef;
+  --grid: #e7ebf3;
+  --blue: #426af1;
+  --purple: #7856e9;
+  --amber: #d58211;
+  --teal: #008b84;
+  --green: #167453;
+  --green-bg: #e4f4eb;
+  --blue-bg: #eaf0ff;
+  --purple-bg: #efebff;
+  --amber-bg: #fff0dc;
+  --teal-bg: #dff4f2;
+  --warn: #885007;
+  --lift: 0 1px 2px #20335208, 0 5px 18px #253b6006;
+  background: var(--page);
+  color: var(--ink);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #141924;
+  --rail: #1d2332;
+  --paper: #202737;
+  --surface: #252e41;
+  --sunken: #303a50;
+  --ink: #e8edf8;
+  --muted: #aab6ce;
+  --quiet: #9ca9c2;
+  --edge: #343f55;
+  --grid: #354054;
+  --blue: #85a3ff;
+  --purple: #b39aff;
+  --amber: #ffbb66;
+  --teal: #69d2c9;
+  --green: #7edab1;
+  --green-bg: #213b36;
+  --blue-bg: #2b3b69;
+  --purple-bg: #382f5d;
+  --amber-bg: #4a382c;
+  --teal-bg: #263e45;
+  --warn: #ffd096;
+  --lift: 0 3px 14px #0a0e1a33;
+}
+:focus-visible {outline: 2px solid var(--blue); outline-offset: 3px}
+.icon-library {position: absolute; overflow: hidden}
+.ico {display: block; width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round}
+.shell {grid-template-columns: 217px minmax(0, 1fr); gap: 5px}
+.side-rail {position: sticky; top: 12px; height: calc(100vh - 24px); overflow-y: auto; margin: 12px 0 12px 12px; padding: 20px 14px 14px; gap: 26px; border: 1px solid var(--edge); border-radius: 21px; background: var(--rail); color: var(--ink); box-shadow: var(--lift)}
+.brand {gap: 10px; padding: 0 4px}
+.brand .logo {width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px; color: white; background: #5367e9; box-shadow: 0 3px 8px #5367e92c}
+.brand .logo .ico {width: 21px; height: 21px}
+.brand strong {font-size: 16px; line-height: 1.3; white-space: nowrap}
+.brand small {margin-top: 3px; color: var(--quiet); font-size: 11px; white-space: nowrap}
+.side-rail nav {gap: 4px}
+.nav-label {margin: 9px 0 4px 9px; color: var(--quiet); font-size: 12px}
+.nav-label:not(:first-child) {margin-top: 17px}
+.side-rail .nav {display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 8px 10px; color: var(--muted); border-radius: 9px; font-weight: 600}
+.side-rail .nav:hover {color: var(--ink); background: var(--surface)}
+.side-rail .nav.active {color: var(--blue); background: var(--blue-bg); font-weight: 700}
+.side-rail .aside-bottom {gap: 12px; border-top: 1px solid var(--edge); padding: 12px 4px 0}
+.side-rail .node {color: var(--muted); padding-left: 7px; font-size: 13px; overflow-wrap: anywhere}
+.side-rail .node i, .pill i, .control-live i {width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: currentColor; box-shadow: none}
+.side-rail .node i {color: var(--green)}
+.side-rail .subtle {display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--edge); padding: 7px 9px; color: var(--muted); background: var(--paper); font-size: 12px}
+.side-rail .subtle:hover {color: var(--ink); background: var(--surface)}
+.side-rail .subtle .ico {width: 15px; height: 15px}
+main {max-width: 1370px; padding: 22px clamp(17px, 3.2vw, 47px) 31px}
+.page-head {min-height: 59px; margin-bottom: 18px; align-items: flex-end}
+.page-heading h1 {margin-top: 3px; font-size: clamp(24px, 2.1vw, 30px); font-weight: 750; letter-spacing: -.033em}
+.breadcrumb {display: flex; align-items: center; gap: 4px; color: var(--quiet); font-size: 12px; line-height: 1.2}
+.breadcrumb .ico {width: 13px; height: 13px}
+.breadcrumb span:last-child {color: var(--ink); font-weight: 650}
+.header-actions {display: flex; align-items: center; gap: 6px}
+.icon-button, .control-live {height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: var(--paper); color: var(--muted); border: 1px solid var(--edge); border-radius: 9px; padding: 0 10px; font-size: 12px; font-weight: 700; white-space: nowrap}
+.icon-button {width: 34px; padding: 0}
+.icon-button:hover, .control-live:hover {background: var(--surface); color: var(--ink)}
+.icon-button .ico {height: 16px; width: 16px}
+.control-live[aria-pressed="true"] {color: var(--green); background: var(--green-bg); border-color: transparent}
+.monitor {display: grid; gap: 14px; font-variant-numeric: tabular-nums}
+.monitor-card {min-width: 0; background: var(--paper); border: 1px solid var(--edge); border-radius: 18px; box-shadow: var(--lift); padding: 18px 20px}
+.monitor-card h2 {font-size: 16px; letter-spacing: -.02em; font-weight: 750}
+.monitor-card-head {display: flex; align-items: center; justify-content: space-between; gap: 9px; min-width: 0}
+.metric-meta, .host-copy p, .host-details dt, .topology-node small, .branch-arrow {color: var(--muted); font-size: 12px; font-weight: 400}
+.host-strip {display: flex; align-items: center; justify-content: space-between; column-gap: 16px; row-gap: 14px; min-height: 94px; padding-block: 15px}
+.host-identity, .host-details {display: flex; align-items: center; gap: 12px; min-width: 0}
+.host-copy {min-width: 0}
+.host-copy h2 {font-size: 25px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; overflow-wrap: anywhere}
+.host-copy p {margin-top: 5px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden}
+.host-symbol {display: grid; place-items: center; flex: 0 0 53px; width: 53px; height: 53px; border-radius: 15px; background: var(--blue-bg); color: var(--blue)}
+.host-symbol .ico {width: 29px; height: 29px; stroke-width: 1.45}
+.host-details {flex: 0 0 auto; gap: clamp(13px, 2.05vw, 30px)}
+.host-details dl {margin: 0; padding: 0}
+.host-details dd {margin: 3px 0 0; font-size: 14px; font-weight: 750; white-space: nowrap}
+.host-details .host-temperature dd {color: var(--amber)}
+.pill {display: inline-flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 740; white-space: nowrap}
+.pill-good {color: var(--green); background: var(--green-bg)}
+.pill-neutral {color: var(--muted); background: var(--sunken)}
+.pill-warn {color: var(--warn); background: var(--amber-bg)}
+.monitor-notice {border: 1px solid var(--edge); background: var(--amber-bg); color: var(--warn); border-radius: 10px; padding: 8px 12px; font-size: 12px}
+.topology-flow {display: grid; grid-template-columns: minmax(120px, .56fr) clamp(36px, 6vw, 84px) minmax(0, 1.8fr); align-items: center; margin-top: 12px}
+.topology-node {display: flex; align-items: center; gap: 9px; padding: 11px; min-width: 0; overflow-wrap: anywhere; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--blue), var(--edge) 76%); background: color-mix(in srgb, var(--blue-bg) 45%, var(--paper))}
+.topology-node strong, .topology-node small {display: block}
+.topology-node strong {font-size: 14px}
+.topology-node small {margin-top: 2px}
+.metric-icon {display: grid; place-items: center; width: 33px; height: 33px; flex-shrink: 0; border-radius: 9px; color: var(--tone); background: var(--tone-bg)}
+.blue {--tone: var(--blue); --tone-bg: var(--blue-bg)}
+.violet {--tone: var(--purple); --tone-bg: var(--purple-bg)}
+.amber {--tone: var(--amber); --tone-bg: var(--amber-bg)}
+.teal {--tone: var(--teal); --tone-bg: var(--teal-bg)}
+.topology-connector {height: 96px; color: color-mix(in srgb, var(--blue), var(--edge) 70%)}
+.topology-connector svg {display: block; height: 100%; width: 100%; fill: none; stroke: currentColor; stroke-width: 1.15}
+.topology-connector circle {fill: var(--paper)}
+.topology-branches {display: grid; grid-auto-rows: 45px; gap: 6px; min-width: 0}
+.topology-guest {display: grid; grid-template-columns: 28px auto minmax(0, 1fr) auto 13px; align-items: center; gap: 8px; min-width: 0; padding: 5px 9px; border: 1px solid var(--edge); border-radius: 11px; background: var(--paper); color: var(--ink); text-align: left}
+.topology-guest:hover {background: var(--surface); border-color: color-mix(in srgb, var(--blue), var(--edge) 70%)}
+.topology-guest .metric-icon {width: 28px; height: 28px; border-radius: 7px}
+.topology-guest .metric-icon .ico {width: 16px; height: 16px}
+.topology-guest strong {font-size: 13px; white-space: nowrap}
+.topology-guest small {min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 3px}
+.branch-count {color: var(--muted); font-size: 11px; font-weight: 700; background: var(--surface); padding: 3px 8px; border-radius: 20px; white-space: nowrap}
+.branch-arrow {width: 13px; height: 13px}
+.monitor-split {display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(286px, 1fr); gap: 14px}
+.chart-controls {display: flex; gap: 5px}
+.monitor-select {width: auto; max-width: 165px; padding: 5px 6px 5px 8px; color: var(--ink); background: var(--surface); border: 1px solid var(--edge); border-radius: 7px; font-size: 11px; font-weight: 630}
+.monitor-select:disabled {opacity: .7}
+.network-values {display: flex; align-items: flex-end; gap: 20px; margin: 11px 0 6px}
+.network-values > div {min-width: 0}
+.network-values .metric-meta {display: flex; align-items: center; gap: 6px}
+.network-values strong {display: block; font-size: 28px; line-height: 1.25; font-weight: 780; letter-spacing: -.042em; white-space: nowrap}
+.network-values strong small {margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 630; letter-spacing: 0}
+.series-dot {display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--series, var(--muted)); flex: 0 0 7px; vertical-align: middle}
+.receive {--series: var(--blue)}
+.send {--series: var(--purple)}
+.thermal {--series: var(--amber)}
+.memory {--series: var(--amber)}
+.available {--series: var(--edge)}
+.network-total {margin-left: auto; text-align: right; color: var(--muted); font-size: 11px}
+.network-values .network-total .metric-meta {justify-content: flex-end; margin-bottom: 2px}
+.plot-frame {display: grid; min-width: 0; min-height: 219px; align-items: center}
+.plot-frame svg {width: 100%; height: 219px; display: block; overflow: hidden}
+.chart-grid {stroke: var(--grid); stroke-width: 1}
+.chart-label {fill: var(--quiet); font-size: 11px}
+.chart-message {fill: var(--muted); font-size: 12px}
+.chart-line {fill: none; stroke: var(--series); stroke-width: 1.95; stroke-linecap: round; stroke-linejoin: round}
+.chart-dot {fill: var(--series); stroke: var(--paper); stroke-width: 1.25}
+.resource-rings {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 9px 0 16px}
+.ring-item {min-width: 0; text-align: center}
+.ring-face {position: relative; max-width: 98px; margin: 0 auto}
+.resource-ring {display: block; width: 100%; aspect-ratio: 1}
+.ring-track, .meter-bg {stroke: var(--sunken)}
+.ring-fill {stroke: var(--tone)}
+.ring-number {position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 1px; font-size: clamp(17px, 1.7vw, 24px); font-weight: 780; letter-spacing: -.04em}
+.ring-number small {color: var(--muted); font-size: 11px; font-weight: 620; margin-top: 7px; letter-spacing: 0}
+.ring-item strong, .ring-item > small {display: block}
+.ring-item strong {font-size: 13px}
+.ring-item > small {font-size: 10px; margin-top: 2px; line-height: 1.3; overflow-wrap: anywhere}
+.memory-cardlet {margin-top: 14px}
+.memory-cardlet > div, .resource-load {display: flex; align-items: center; justify-content: space-between; gap: 7px}
+.memory-cardlet strong {font-size: 13px}
+.mem-track {display: block; width: 100%; height: 8px; margin: 7px 0; border-radius: 5px; overflow: hidden}
+.mem-track rect {stroke: none}
+.meter-bg {fill: var(--sunken)}
+.meter-fill {fill: var(--amber)}
+.memory-cardlet .memory-legend {justify-content: flex-start; gap: 12px; font-size: 11px}
+.memory-legend .series-dot {margin-right: 3px}
+.resource-load {border-top: 1px solid var(--edge); margin-top: 12px; padding-top: 9px}
+.resource-load strong {font-size: 12px}
+.thermal-heading {display: flex; align-items: center; gap: 7px}
+.thermal-heading .metric-icon {width: 29px; height: 29px}
+.thermal-heading .ico {width: 17px; height: 17px}
+.thermal-body {display: grid; grid-template-columns: minmax(142px, .6fr) minmax(0, 2fr); align-items: center; gap: 17px; margin-top: 7px}
+.thermal-readings > strong {display: block; font-size: 33px; line-height: 1.16; letter-spacing: -.045em; color: var(--ink)}
+.thermal-readings > p {margin-top: 4px}
+.thermal-plot {min-height: 155px}
+.thermal-plot svg {height: 155px}
+.sensor-list {display: flex; flex-wrap: wrap; gap: 4px; padding: 0; list-style: none; margin: 8px 0 0}
+.sensor-list li {display: flex; gap: 4px; color: var(--muted); background: var(--surface); border-radius: 5px; padding: 2px 5px; font-size: 10px; white-space: nowrap}
+.sensor-list strong {color: var(--ink); font-weight: 630}
+.guest-card {padding: 0; overflow: hidden; scroll-margin-top: 12px}
+.guest-card .monitor-card-head {padding: 15px 20px}
+.segmented {display: inline-flex; align-items: center; gap: 1px; padding: 2px; background: var(--surface); border: 1px solid var(--edge); border-radius: 8px}
+.segmented button {min-width: 37px; padding: 4px 6px; border-radius: 5px; white-space: nowrap; color: var(--muted); background: transparent; font-size: 11px}
+.segmented button[aria-pressed="true"] {color: var(--blue); background: var(--paper); box-shadow: var(--lift); font-weight: 720}
+.guest-card table th, .guest-card table td {padding-block: 10px}
+.guest-card td small {font-size: 11px}
+.guest-empty {text-align: center; color: var(--muted)}
+.guest-numbers {color: var(--muted); font-size: 12px}
+.monitor-foot {text-align: right; font-size: 11px; color: var(--quiet); margin: 0 1px}
+.muted, .foot, label, td small {color: var(--muted)}
+.stats > div, .panel, .login-box, dialog {background: var(--paper); border-color: var(--edge); box-shadow: var(--lift)}
+.stats small, th {color: var(--muted)}
+.panel-head, th, td, .wf-step, fieldset {border-color: var(--edge)}
+th, pre {background: var(--surface)}
+input, select, .editor-form textarea, .wf-fields textarea {color: var(--ink); background: var(--paper); border-color: var(--edge)}
+.subtle, .mini {color: var(--ink); background: var(--sunken)}
+.subtle:hover, .mini:hover {background: var(--blue-bg)}
+.mini.danger {color: #ac3036; background: #fbe9e8}
+:root[data-theme="dark"] .mini.danger, :root[data-theme="dark"] .error {color: #ffadad}
+:root[data-theme="dark"] .mini.danger {background: #542e3d}
+.login {background: var(--page)}
+.login .eyebrow {color: var(--blue)}
+@media (max-width: 1060px) {
+  .shell {grid-template-columns: 187px minmax(0, 1fr)}
+  .side-rail {padding-inline: 10px}
+  .monitor-card {padding-inline: 14px}
+  .monitor-split {grid-template-columns: minmax(0, 1.55fr) minmax(245px, 1fr)}
+  .guest-card {padding-inline: 0}
+  .host-details {gap: 12px}
+}
+@media (max-width: 860px) {
+  .monitor-split {grid-template-columns: minmax(0, 1fr)}
+  .monitor-card {padding-inline: 16px}
+  .guest-card {padding-inline: 0}
+  .host-strip {flex-wrap: wrap}
+  .host-details {justify-content: space-between; flex: 1 0 100%; flex-wrap: wrap}
+  .resource-rings {margin-bottom: 8px}
+}
+@media (max-width: 700px) {
+  .shell {grid-template-columns: minmax(0, 1fr); gap: 0}
+  .side-rail {position: static; height: auto; overflow: visible; margin: 8px 8px 0; padding: 10px; gap: 8px; border-radius: 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center}
+  .brand .logo {width: 32px; height: 32px; flex-basis: 32px; border-radius: 8px}
+  .brand strong {font-size: 14px}
+  .brand small {font-size: 10px}
+  .side-rail nav {grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px}
+  .side-rail .nav {justify-content: center; gap: 3px; padding: 6px 2px; min-height: 35px; font-size: 12px; white-space: nowrap}
+  .side-rail .nav .ico {width: 14px; height: 14px}
+  .nav-label, .side-rail .node {display: none}
+  .side-rail .aside-bottom {grid-row: 1; grid-column: 2; padding: 0; border: 0}
+  main {padding: 14px 10px 19px}
+  .page-head {min-height: 49px; margin-bottom: 13px; flex-wrap: nowrap; gap: 4px; align-items: flex-end}
+  .page-heading h1 {font-size: 22px}
+  .page-heading > .muted {font-size: 11px}
+  .header-actions {gap: 4px}
+  .monitor {gap: 10px}
+  .monitor-card {border-radius: 13px}
+  .monitor-split {gap: 10px}
+}
+@media (max-width: 445px) {
+  .host-copy h2 {font-size: 21px}
+  .monitor-card {padding: 12px}
+  .host-details {gap: 7px}
+  .host-details dd {font-size: 11px}
+  .host-details dt {font-size: 10px}
+  .topology-flow {grid-template-columns: minmax(80px, .63fr) 22px minmax(0, 1.65fr)}
+  .topology-node {gap: 4px; padding: 6px}
+  .topology-node .metric-icon {width: 23px; height: 23px; border-radius: 6px}
+  .topology-node .ico {width: 14px; height: 14px}
+  .topology-node strong {font-size: 11px}
+  .topology-node small {font-size: 9px}
+  .topology-guest {grid-template-columns: 22px minmax(0, 1fr) auto 9px; gap: 4px; padding: 4px 5px}
+  .topology-guest .metric-icon {width: 22px; height: 22px}
+  .topology-guest small {display: none}
+  .topology-guest strong {font-size: 11px}
+  .branch-count {font-size: 9px; padding-inline: 3px}
+  .branch-arrow {width: 9px; height: 9px}
+  .network-values {gap: 10px}
+  .network-values strong {font-size: 22px}
+  .network-total {font-size: 9px}
+  .monitor-select {max-width: 101px; font-size: 10px; padding-inline: 4px}
+  .thermal-body {grid-template-columns: minmax(0, 1fr); gap: 2px}
+  .thermal-readings > strong {font-size: 26px}
+  .guest-card {padding: 0}
+  .guest-card .monitor-card-head {padding: 11px 8px}
+}

@@ -5,10 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PVE 计划中心</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/monitor.css">
+  <script src="/monitor.js" defer></script>
   <script src="/workflows.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+    <symbol id="i-node" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01m4-9h6m-6 9h6"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0H4Zm8-3 4-4M8 12l-1-1m5-3V7m6 7h1"/><circle cx="12" cy="14" r="1"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16m-11 5h2m3 0h2"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 10 3 2-3 2m6 0h4"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V6m0 5h5m3-3v5l3 2"/></symbol>
+    <symbol id="i-display" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm-8 4.5 8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5m-5 4a8 8 0 0 0 14 4l2-2m0 5v-5h-5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M12 5H5v14h7m-2-7h11m-4-4 4 4-4 4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="i-heat" viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0ZM12 9v8m4-10h2m-2 4h2"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h5l3-6 4 12 3-6h5"/></symbol>
+  </svg>
   <div id="login" class="login">
     <form id="loginForm" class="login-box">
       <div class="logo">P</div><p class="eyebrow">PROXMOX · SCHEDULER</p>
@@ -19,28 +37,108 @@
     </form>
   </div>
   <div id="app" class="shell" hidden>
-    <aside>
-      <div class="brand"><div class="logo">P</div><div><strong>PVE 计划中心</strong><small>Guest Scheduler</small></div></div>
+    <aside class="side-rail">
+      <div class="brand"><div class="logo"><svg class="ico" aria-hidden="true"><use href="#i-node"/></svg></div><div><strong>PVE 计划中心</strong><small>节点监控与计划任务</small></div></div>
       <nav aria-label="主导航">
-        <button class="nav active" data-page="plans"><span>▦</span> 计划任务</button>
-        <button class="nav" data-page="scripts"><span>⌘</span> 自定义脚本</button>
-        <button class="nav" data-page="history"><span>≡</span> 执行记录</button>
+        <p class="nav-label">状态</p>
+        <button class="nav active" type="button" data-page="monitor" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>监控概览</button>
+        <p class="nav-label">自动化</p>
+        <button class="nav" type="button" data-page="plans"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>计划任务</button>
+        <button class="nav" type="button" data-page="scripts"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg>自定义脚本</button>
+        <button class="nav" type="button" data-page="history"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>执行记录</button>
       </nav>
-      <div class="aside-bottom"><div class="node"><i></i><span id="node">本地节点</span></div><button id="logout" class="subtle">退出登录</button></div>
+      <div class="aside-bottom"><div class="node"><i></i><span id="node">本地节点</span></div><button id="logout" class="subtle" type="button"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>退出登录</button></div>
     </aside>
-    <main>
-      <header><div><p class="eyebrow">PVE SCHEDULER</p><h1 id="title"></h1><p id="subtitle" class="muted"></p></div>
-        <button id="create" class="primary"></button></header>
-      <section class="stats" id="stats">
-        <div><small>计划总数</small><strong id="total">0</strong></div>
-        <div><small>已启用</small><strong id="enabled">0</strong></div>
-        <div><small>脚本库</small><strong id="scriptCount">0</strong></div>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><h2 id="panelTitle"></h2><button id="refresh" class="subtle">↻ 刷新</button></div>
-        <div id="list"></div>
-      </section>
-      <p class="foot" id="clock"></p>
+    <main id="mainView" data-page="monitor">
+      <header class="page-head">
+        <div class="page-heading"><div class="breadcrumb"><span>节点</span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg><span id="crumb">监控</span></div><h1 id="title">监控概览</h1><p id="subtitle" class="muted" hidden></p></div>
+        <div class="header-actions">
+          <button id="themeSwitch" class="icon-button" type="button" aria-label="切换深色模式" aria-pressed="false" title="切换深色模式"><svg class="ico" aria-hidden="true"><use id="themeIcon" href="#i-moon"/></svg></button>
+          <div id="monitorControls" class="header-actions">
+            <button id="monitorRefresh" class="icon-button" type="button" aria-label="立即刷新" title="立即刷新"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+            <button id="monitorAuto" class="control-live" type="button" aria-pressed="true"><i></i><span>自动刷新</span></button>
+          </div>
+          <button id="create" class="primary" type="button" hidden></button>
+        </div>
+      </header>
+      <div id="monitorView" class="monitor">
+        <section class="monitor-card host-strip" aria-label="宿主机">
+          <div class="host-identity">
+            <div class="host-symbol"><svg class="ico" aria-hidden="true"><use href="#i-node"/></svg></div>
+            <div class="host-copy"><h2 id="monNode">Proxmox VE</h2><p id="monModel">正在读取宿主机型号…</p></div>
+          </div>
+          <div class="host-details">
+            <span class="pill pill-neutral" id="monStatus" role="status"><i></i><span>连接中</span></span>
+            <dl><dt>管理地址</dt><dd id="monAddress">—</dd></dl>
+            <dl><dt>运行时间</dt><dd id="monUptime">—</dd></dl>
+            <dl class="host-temperature"><dt>CPU 温度</dt><dd id="monTemp">—</dd></dl>
+          </div>
+        </section>
+        <p id="monNotice" class="monitor-notice" role="status" hidden></p>
+        <section class="monitor-card topology" aria-labelledby="topologyTitle">
+          <div class="monitor-card-head"><h2 id="topologyTitle">客机拓扑</h2><span id="monGuestSummary" class="metric-meta">正在读取客机…</span></div>
+          <div class="topology-flow">
+            <div class="topology-node">
+              <span class="metric-icon blue"><svg class="ico" aria-hidden="true"><use href="#i-node"/></svg></span>
+              <div><strong id="topologyNode">Proxmox VE</strong><small>宿主机</small></div>
+            </div>
+            <div class="topology-connector" aria-hidden="true"><svg viewBox="0 0 66 96" preserveAspectRatio="none"><path d="M0 48h18c18 0 12-25 32-25h16M18 48c18 0 12 25 32 25h16"/><circle cx="4" cy="48" r="2.5"/><circle cx="62" cy="23" r="2.5"/><circle cx="62" cy="73" r="2.5"/></svg></div>
+            <div class="topology-branches">
+              <button class="topology-guest" type="button" data-jump-kind="qemu"><span class="metric-icon violet"><svg class="ico" aria-hidden="true"><use href="#i-display"/></svg></span><strong>虚拟机</strong><small id="monVMNames"></small><span class="branch-count" id="monVMCount">—</span><svg class="ico branch-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+              <button class="topology-guest" type="button" data-jump-kind="lxc"><span class="metric-icon teal"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg></span><strong>LXC 容器</strong><small id="monCTNames"></small><span class="branch-count" id="monCTCount">—</span><svg class="ico branch-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+            </div>
+          </div>
+        </section>
+        <div class="monitor-split">
+          <section class="monitor-card network-card" aria-labelledby="networkTitle">
+            <div class="monitor-card-head"><h2 id="networkTitle">实时流量</h2><div class="chart-controls">
+              <select id="monInterface" class="monitor-select" aria-label="网络接口"><option value="">自动选择网卡</option></select>
+              <select id="monWindow" class="monitor-select" aria-label="图表时间范围"><option value="120">2 分钟</option><option value="300">5 分钟</option><option value="900">15 分钟</option></select>
+            </div></div>
+            <div class="network-values">
+              <div><span class="metric-meta"><i class="series-dot receive"></i>接收</span><strong id="monRx">—</strong></div>
+              <div><span class="metric-meta"><i class="series-dot send"></i>发送</span><strong id="monTx">—</strong></div>
+              <div class="network-total"><span class="metric-meta">接口累计</span><span id="monNetTotal">—</span></div>
+            </div>
+            <div class="plot-frame" id="monNetPlot" aria-label="接收与发送流量曲线"></div>
+          </section>
+          <section class="monitor-card resources-card" aria-labelledby="resourceTitle">
+            <div class="monitor-card-head"><h2 id="resourceTitle">系统资源</h2><span class="metric-meta">宿主机</span></div>
+            <div class="resource-rings" id="monRings"></div>
+            <div class="memory-cardlet"><div><strong>内存</strong><span class="metric-meta" id="monMemText">—</span></div>
+              <svg class="mem-track" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="meter-bg" width="100" height="8"/><rect id="monMemBar" class="meter-fill" width="0" height="8"/></svg>
+              <div class="metric-meta memory-legend"><span><i class="series-dot memory"></i>已用</span><span><i class="series-dot available"></i>可用</span></div>
+            </div>
+            <div class="resource-load"><span class="metric-meta" title="1、5、15 分钟">平均负载</span><strong id="monLoad">—</strong></div>
+          </section>
+        </div>
+        <section class="monitor-card thermal-card" aria-labelledby="thermalTitle">
+          <div class="monitor-card-head"><div class="thermal-heading"><span class="metric-icon amber"><svg class="ico" aria-hidden="true"><use href="#i-heat"/></svg></span><h2 id="thermalTitle">CPU 温度趋势</h2></div><span class="metric-meta" id="monTempSource"></span></div>
+          <div class="thermal-body">
+            <div class="thermal-readings"><strong id="monThermalValue">—</strong><p id="monThermalLabel" class="metric-meta">正在读取温度…</p><ul id="monCores" class="sensor-list" aria-label="其他 CPU 温度传感器"></ul></div>
+            <div id="monTempPlot" class="plot-frame thermal-plot" aria-label="CPU 温度时间曲线"></div>
+          </div>
+        </section>
+        <section class="monitor-card guest-card" id="monGuestSection" tabindex="-1" aria-labelledby="guestTitle">
+          <div class="monitor-card-head"><h2 id="guestTitle">客机列表</h2><div id="monGuestFilter" class="segmented" role="group" aria-label="筛选客机">
+            <button type="button" data-guest-kind="all" aria-pressed="true">全部</button><button type="button" data-guest-kind="running" aria-pressed="false">运行中</button><button type="button" data-guest-kind="qemu" aria-pressed="false">虚拟机</button><button type="button" data-guest-kind="lxc" aria-pressed="false">容器</button>
+          </div></div>
+          <div class="table-wrap"><table><thead><tr><th scope="col">客机</th><th scope="col">编号</th><th scope="col">状态</th><th scope="col">CPU</th><th scope="col">内存</th><th scope="col">运行时间</th></tr></thead><tbody id="monGuestRows"></tbody></table></div>
+        </section>
+        <p class="monitor-foot" id="monUpdated"></p>
+      </div>
+      <div id="schedulerView" hidden>
+        <section class="stats" id="stats">
+          <div><small>计划总数</small><strong id="total">0</strong></div>
+          <div><small>已启用</small><strong id="enabled">0</strong></div>
+          <div><small>脚本库</small><strong id="scriptCount">0</strong></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2 id="panelTitle"></h2><button id="refresh" class="subtle" type="button">↻ 刷新</button></div>
+          <div id="list"></div>
+        </section>
+        <p class="foot" id="clock"></p>
+      </div>
     </main>
   </div>
   <dialog id="planEditor">
