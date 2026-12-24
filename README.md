@@ -2,25 +2,42 @@
 
 中文网页服务，管理本节点 QEMU 虚拟机和 LXC 容器的定时启动、正常关机与重启。支持每天、每周、单次计划和执行记录。
 
-## 一键部署
+## 一键部署或升级
 
-在 PVE 的 Shell 中以 root 执行：
+在 PVE Shell 中以 root 执行：
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Hanbaka2550505/pve-scheduler/main/deploy-pve-scheduler.sh | sh
 ```
 
-服务监听 `127.0.0.1:8765`。在电脑上建立 SSH 隧道，将 `PVE_IP` 替换为宿主机地址：
+默认自动选择 PVE 的 IPv4 地址并启用 HTTPS，安装结束会显示访问地址。多网口环境可指定本机地址：
 
 ```sh
-ssh -N -L 8765:127.0.0.1:8765 root@PVE_IP
+curl -fsSL https://raw.githubusercontent.com/Hanbaka2550505/pve-scheduler/main/deploy-pve-scheduler.sh | PVE_SCHEDULER_BIND=你的PVE内网IPv4 sh
 ```
 
-浏览器打开 http://127.0.0.1:8765/ 。在 PVE Shell 中用以下命令读取登录令牌：
+打开输出的 `https://地址:8765/`。登录令牌：
 
 ```sh
 cat /var/lib/pve-scheduler/admin-token
 ```
+
+自签证书需由客户端信任。先在 PVE 查看证书指纹：
+
+```sh
+openssl x509 -in /var/lib/pve-scheduler/tls.crt -noout -fingerprint -sha256
+```
+
+通过可信 SSH 连接复制 `/var/lib/pve-scheduler/tls.crt` 到客户端，核对指纹后按客户端系统的证书管理方式设置信任。私钥留在 PVE。若防火墙阻止访问，请仅对需要访问的内网来源放行 TCP 8765。
+
+## 修改监听地址
+
+```sh
+PVE_SCHEDULER_BIND=新的PVE内网IPv4 python3 /opt/pve-scheduler/configure.py
+systemctl restart pve-scheduler
+```
+
+地址必须已配置在 PVE 上。地址变更会生成新证书，客户端需重新核对并信任。重装保留计划、令牌和仍有效的监听地址。
 
 ## 一键卸载
 
@@ -28,12 +45,12 @@ cat /var/lib/pve-scheduler/admin-token
 curl -fsSL https://raw.githubusercontent.com/Hanbaka2550505/pve-scheduler/main/uninstall-pve-scheduler.sh | sh
 ```
 
-卸载保留 `/var/lib/pve-scheduler` 中的计划、记录和令牌。
+卸载保留 `/var/lib/pve-scheduler` 中的计划、记录、令牌和证书，以及监听地址配置。
 
-## 文件与说明
+## 文件
 
 - `deploy-pve-scheduler.sh`：内置项目的部署脚本。
 - `uninstall-pve-scheduler.sh`：卸载脚本。
-- `pve-scheduler.zip`：项目源码和中文说明。
+- `pve-scheduler.zip`：源码和中文说明。
 
-要求 PVE、Python 3、systemd。服务以 root 调用 PVE 管理命令，仅监听本机，通过 SSH 隧道访问。计划按宿主机本地时间执行，停机期间错过的任务不会补执行。
+要求 PVE、Python 3.9+、systemd、ip 和 openssl。服务以 root 调用本机 PVE 管理命令。计划按宿主机本地时间执行，停机期间错过的任务不会补执行。
